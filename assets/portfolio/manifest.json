@@ -1,0 +1,27 @@
+{
+  "sourceDescription": "This file was created using the 202609 CRSP database.",
+  "coverage": [
+    "2015-01",
+    "2025-12"
+  ],
+  "months": 132,
+  "trainingMonths": 96,
+  "evaluationMonths": 36,
+  "unit": "Decimal simple monthly total returns; source percentages divided by 100",
+  "portfolioSection": "Average Value Weighted Returns -- Monthly",
+  "sources": [
+    {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/5_Industry_Portfolios_CSV.zip",
+      "filename": "5_Industry_Portfolios_CSV.zip",
+      "sha256": "670f7f8db81fb7668564f4bffbe6261e334efc97277f11b3dba15060e8f4a3ad"
+    },
+    {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip",
+      "filename": "F-F_Research_Data_Factors_CSV.zip",
+      "sha256": "b03d39e4bb253dda0f14893db3b78e64b40b8d6549a0fc0fd4111dae84c98618"
+    }
+  ],
+  "selection": "Fixed historical training/holdout split; data after December 2025 deliberately excluded. Current revised-history download, not a point-in-time trading record.",
+  "retrievedUTC": "2026-11-29T13:39:34.874834+00:00",
+  "processedSHA256": "85bb0f1cd4c78ec13deb4329a363454cda6e50b1e29e3a1b9396e4fa08778784"
+}
