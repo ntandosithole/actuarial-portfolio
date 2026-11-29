@@ -11,6 +11,12 @@ project:
     - assets/automation/*.json
     - assets/automation/*.css
     - assets/automation/*.zip
+    - assets/portfolio/*.js
+    - assets/portfolio/*.json
+    - assets/portfolio/*.csv
+    - assets/portfolio/*.css
+    - assets/portfolio/*.png
+    - assets/portfolio/*.zip
     - research/claims-reinsurance-simulation/*.svg
 
 lang: en-GB
@@ -38,7 +44,7 @@ website:
         href: resume.qmd
       - text: "Research"
         href: research.qmd
-      - text: "Automation"
+      - text: "Projects"
         href: projects/index.qmd
       - text: "Contact"
         href: contact.qmd

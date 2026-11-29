@@ -1,0 +1,215 @@
+---
+pagetitle: "Mean–Variance Portfolio Lab"
+description: "Build an efficient frontier from real US industry returns, select a constrained maximum-Sharpe portfolio and test it on a later historical period."
+image: ../../assets/portfolio/frontier.png
+image-alt: "Efficient frontier estimated from real monthly US industry returns"
+page-layout: full
+toc: false
+css: ../../assets/portfolio/style.css
+---
+
+```{=html}
+<header class="mv-hero">
+  <p class="mv-kicker">Investment analytics · Real market data</p>
+  <h1>Find the trade-off. Test the allocation.</h1>
+  <p>Use mean–variance portfolio theory to construct an efficient frontier, choose a portfolio and see how it behaved on returns excluded from the estimation window.</p>
+  <div class="mv-facts"><div><strong>5 industries</strong><span>US equity research portfolios</span></div><div><strong>2015–2022</strong><span>96 estimation months</span></div><div><strong>2023–2025</strong><span>36 holdout months</span></div></div>
+</header>
+```
+
+## Mean–Variance Portfolio Lab
+
+How should capital be allocated when investments have different expected
+returns, risks and correlations? This project applies Markowitz's framework
+to **real monthly value-weighted returns** from Kenneth French's five US
+industry portfolios. It estimates the efficient frontier and selects a
+maximum-Sharpe allocation under explicit constraints.
+
+“Optimal” has a precise meaning here: the highest estimated excess return
+per unit of volatility within this investment universe and these constraints.
+It is conditional on historical estimates, not a claim about the best future
+investment. All results are in **USD**. The inputs are research portfolios,
+not ETF prices or directly purchasable products.
+
+## Explore the frontier
+
+Change the objective, sector cap or cash-rate assumption. These choices use
+only the 2015–2022 estimation sample. Transaction costs affect the later
+performance comparison, not the estimated frontier or selected weights.
+
+```{=html}
+<div class="mv-controls">
+  <label for="mv-objective">Selection objective<select id="mv-objective"><option value="sharpe">Maximum Sharpe ratio</option><option value="gmv">Minimum variance</option></select></label>
+  <label for="mv-cap">Maximum per industry<select id="mv-cap"><option value="0.4">40%</option><option value="0.6" selected>60%</option><option value="1">100% (uncapped)</option></select></label>
+  <label for="mv-rf">Annual cash-rate assumption<select id="mv-rf"><option value="historical">Training T-bill average</option><option value="0">0%</option><option value="0.02">2%</option><option value="0.04">4%</option><option value="0.06">6%</option></select></label>
+  <label for="mv-cost">Cost per one-way turnover<select id="mv-cost"><option value="0">0 basis points</option><option value="10" selected>10 basis points</option><option value="25">25 basis points</option><option value="50">50 basis points</option></select></label>
+</div>
+<p id="mv-status" class="mv-status" role="status" aria-live="polite"></p>
+<div id="mv-metrics" class="mv-metrics" aria-label="Selected portfolio summary"></div>
+<div class="mv-plots">
+  <section class="mv-chart"><h3>The efficient frontier</h3><p>2015–2022 estimates · upper minimum-variance branch · annualised axes</p>
+    <div id="mv-frontier" aria-label="Efficient frontier with selected portfolio, minimum variance, equal weight and single-industry references"></div>
+    <ul class="mv-legend"><li><i style="background:#167f78"></i>Efficient frontier</li><li><i style="background:#b14a53"></i>● Selected</li><li><i style="background:#425b79"></i>■ Minimum variance</li><li><i style="background:#a8752a"></i>◆ Equal weight</li></ul>
+    <p>Hollow labelled points are individual industries; a 100% single-industry allocation exceeds the 40% and 60% caps. Hover over marks for values. Exact figures are available in the tables and downloads.</p>
+  </section>
+  <section class="mv-chart"><h3>What happened after selection?</h3><p>January 2023–December 2025 · fixed target weights, rebalanced monthly</p>
+    <div id="mv-wealth" aria-label="Holdout wealth comparison for selected, minimum-variance and equal-weight portfolios"></div>
+    <ul class="mv-legend"><li><i style="background:#b14a53"></i>Selected · solid</li><li><i style="background:#425b79"></i>Minimum variance · dashed</li><li><i style="background:#a8752a"></i>Equal weight · dotted</li></ul>
+    <p>Starts at $1 before initial trading costs. Includes the chosen cost assumption. The holdout is a historical illustration, not a live trading record.</p>
+  </section>
+</div>
+<h3 id="mv-selected-name">Selected allocation</h3>
+<div class="mv-scroll" role="region" aria-label="Portfolio weights and investment amounts" tabindex="0">
+<table class="mv-table"><caption>Illustrative deployment of $10,000, before fees (rounded amounts); asset return and volatility estimates use the training sample.</caption><thead><tr><th scope="col">Industry portfolio</th><th scope="col">Weight</th><th scope="col">USD allocation</th><th scope="col">Est. return / year</th><th scope="col">Est. volatility / year</th></tr></thead><tbody id="mv-weights"></tbody></table>
+</div>
+<h3>Holdout comparison</h3>
+<div class="mv-scroll" role="region" aria-label="Holdout performance comparison" tabindex="0">
+<table class="mv-table"><caption>36 months, January 2023–December 2025. Returns include the selected illustrative transaction cost; taxes and fund fees are excluded.</caption><thead><tr><th scope="col">Portfolio</th><th scope="col">CAGR</th><th scope="col">Volatility / year</th><th scope="col">Sharpe</th><th scope="col">Max. drawdown</th><th scope="col">Final $1</th></tr></thead><tbody id="mv-comparison"></tbody></table>
+</div>
+<div class="mv-note"><p id="mv-interpretation"></p></div>
+<p id="mv-cash-note" class="mv-status"></p>
+<div class="mv-buttonrow"><button type="button" id="mv-download" class="btn btn-primary">Download selected weights CSV</button><button type="button" id="mv-evidence" class="btn btn-outline-primary">Download results and frontier JSON</button></div>
+<noscript>The interactive lab requires JavaScript. The data and reproducible source are available below.</noscript>
+```
+
+## The theory behind the result
+
+For portfolio weights $w$, estimated annual arithmetic returns $\mu$ and
+annual covariance matrix $\Sigma$:
+
+$$
+\mu_p=w^\top\mu, \qquad \sigma_p=\sqrt{w^\top\Sigma w}.
+$$
+
+For each feasible target return $r$, minimise $w^\top\Sigma w$ subject to
+$w^\top\mu=r$, $\sum_i w_i=1$ and $0\leq w_i\leq c$, where $c$ is the
+chosen industry cap. The **efficient frontier** is the branch above the
+return of the global minimum-variance portfolio: no feasible portfolio on
+that branch offers the same return with lower variance.
+
+The default selection maximises
+
+$$
+\operatorname{Sharpe}(w)=\frac{w^\top\mu-r_f}{\sqrt{w^\top\Sigma w}}.
+$$
+
+The cash rate $r_f$ is a comparison rate, not a sixth asset. The model stays
+fully invested in equities and permits neither borrowing nor short selling.
+The minimum-variance alternative chooses the smallest estimated volatility
+without requiring an investor's return forecast.
+
+The estimates use $\mu=12\bar r$ and $\Sigma=12S$, with $S$ the sample monthly
+covariance matrix using denominator $n-1$. These are annualised arithmetic
+estimates; they are **not CAGR**. Square-root-of-time scaling assumes the
+monthly covariance is representative and ignores serial dependence.
+
+## The default research result
+
+At the 60% industry cap and training-period cash rate of **0.8475% per year**,
+the maximum-Sharpe solution allocates **60% to high technology and 40% to
+health**, with zero weights in the other three industries. Its estimated
+annual arithmetic return is **12.34%**, volatility **16.07%**, and Sharpe ratio
+**0.72**. These figures describe the default configuration; the interactive
+tables reflect any settings you change.
+
+With the default 10-basis-point trading-cost assumption, its separate
+2023–2025 holdout CAGR is **25.89%**, compared with **19.15%** for equal
+weighting. This favourable historical outcome does not establish future
+superiority. Zero weights are boundary solutions of this model, not a claim
+that those industries should be avoided. Tightening the cap to 40% requires
+at least three industries and provides a useful concentration sensitivity.
+
+## A check beyond the fitted sample
+
+Weights are estimated once using January 2015–December 2022. The same target
+weights are then restored at each month-end during January 2023–December
+2025; there is no refitting on the holdout. The chart compounds the actual
+monthly weighted returns. Holdout CAGR is the compounded annual growth rate;
+volatility is the sample monthly return standard deviation times $\sqrt{12}$.
+Holdout Sharpe uses the actual monthly Treasury-bill returns and the standard
+deviation of realised monthly excess returns.
+
+At the default cost of 10 basis points, one full dollar of one-way turnover
+costs $0.001. The initial cash deployment is charged once. Subsequent
+month-end turnover is half the sum of absolute differences between drifted
+and target weights; it is charged after that month's return. The final
+month has no rebalance or liquidation charge. These are illustrative
+execution costs, not measured costs for the research portfolios. Drawdown
+uses month-end wealth, including the initial $1; it can understate intramonth
+losses.
+
+## How this can be used in practice
+
+```{=html}
+<div class="mv-steps">
+  <article><h3>1. Set an investable mandate</h3><p>For a sector allocation review, replace the research baskets with available funds or a security universe. Use total returns, align currency and dates, and include the mandate's cash needs, concentration limits and permitted exposures.</p></article>
+  <article><h3>2. Turn the frontier into a decision</h3><p>Use the curve to compare how much estimated return a higher risk budget buys. Maximum Sharpe suits a risk-adjusted-return objective; minimum variance can be more useful when return estimates are unreliable. An investor's loss tolerance and liabilities can require another point entirely.</p></article>
+  <article><h3>3. Convert targets into trades</h3><p>The $10,000 allocation table illustrates target amounts. With investable instruments, subtract current holdings, allow for lot sizes and liquidity, then assess fees, taxes, spreads and tracking differences before approving trades.</p></article>
+  <article><h3>4. Monitor and challenge the model</h3><p>Review weight drift, realised risk and concentration. Compare with equal weighting after costs, test alternative estimation windows and stress correlations. A calendar or tolerance-band rebalance policy can reduce unnecessary turnover.</p></article>
+</div>
+```
+
+For an investment committee, the useful deliverable is a comparison of
+feasible allocations and their sensitivities, together with an implementation
+plan. A mathematically optimal point is a decision input, not an automatic
+trade instruction. This demonstration does not execute transactions.
+
+## Data, reproducibility and limitations
+
+The [Kenneth French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html)
+provides the five value-weighted industry return series. Its
+[portfolio construction notes](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/det_5_ind_port.html)
+describe the annual industry assignments. The RF column in the
+[Fama–French factors](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library/f-f_factors.html)
+supplies the one-month Treasury-bill comparison return. Source percentages
+are divided by 100; these are total returns, not price-only changes.
+
+The saved sample has **132 contiguous months**, five industry series and an
+aligned RF observation for every month, with no missing-value sentinels or
+imputed observations. Dates after December 2025 are deliberately excluded to
+keep a complete-year historical holdout. The source ZIPs and processed-data
+hashes are recorded in the manifest. French's historical data may be revised;
+this is a revised-history demonstration rather than a point-in-time backtest.
+
+These five portfolios cover US equities only. They are not a diversified
+multi-asset opportunity set, and their industry definitions differ from
+commercial sector funds. A South African investor would additionally need
+ZAR returns, exchange-rate risk and appropriate local implementation
+constraints. The selection is educational and is not a personalised
+investment recommendation.
+
+Expected returns are noisy, correlations can rise during stress, and
+mean–variance analysis does not describe all tail risks. Constraints reduce
+concentration but do not remove estimation risk. The comparison excludes
+fund fees, tax, market impact and changing investment universes beyond those
+already reflected in the research return series. Choosing settings after
+viewing the holdout also turns it into a validation sample; a fresh unseen
+period would then be needed for a further test.
+
+[Download the monthly data CSV](../../assets/portfolio/monthly-returns.csv){.btn .btn-outline-primary}
+[Source manifest](../../assets/portfolio/manifest.json){.btn .btn-outline-primary}
+[Download reproducible source and tests](../../assets/portfolio/portfolio-lab-source.zip){.btn .btn-primary}
+
+The source bundle contains the pinned official downloads, parser, optimisation
+engine and independent numerical reference. From its root:
+
+```bash
+node --test tests/portfolio.test.mjs
+# To regenerate the data and independent reference (Python, NumPy and SciPy):
+python projects/efficient-frontier/build_data.py
+```
+
+The browser enumerates the possible active constraint sets for the five-asset
+quadratic programme. The plotted frontier uses 61 targets; maximum Sharpe is
+refined between targets rather than selected from that plotting grid. Tests
+compare frontier variances and selected weights against independently solved
+[SciPy SLSQP](https://docs.scipy.org/doc/scipy/reference/optimize.minimize-slsqp.html)
+problems. The source includes the data and calculation checks for review.
+
+[More projects](../index.qmd) · [Back to the portfolio](../../index.qmd)
+
+```{=html}
+<script src="../../assets/portfolio/data.js"></script>
+<script src="../../assets/portfolio/model.js"></script>
+<script src="../../assets/portfolio/ui.js"></script>
+```

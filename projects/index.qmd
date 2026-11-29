@@ -1,12 +1,24 @@
 ---
-title: "Automation & AI"
-description: "Small, practical AI demonstrations: turn rough notes into handovers, spot gaps in instructions and explain changes between versions."
+title: "Projects"
+description: "Practical projects in investment analytics, automation and AI, with inspectable data, methods and examples."
 page-layout: full
 toc: false
 css: ../assets/automation/everyday.css
 ---
 
-## Small tasks. Useful assistance.
+## Investment analytics
+
+::: {.research-note}
+### Mean–Variance Portfolio Lab
+
+Use real monthly US industry returns to construct an efficient frontier,
+select an optimal portfolio under stated constraints and assess it on a
+later historical period. Explore the allocations, costs and practical uses.
+
+[Open the portfolio lab](efficient-frontier/index.qmd){.btn .btn-primary}
+:::
+
+## Automation & AI: small tasks, useful assistance
 
 The overlooked uses of AI often sit between bigger pieces of work: making a handover clearer, spotting an unstated assumption, or noticing a changed commitment. These demonstrations show the input, a reusable prompt and a worked response you can check against the source.
 

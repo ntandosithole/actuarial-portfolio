@@ -82,6 +82,19 @@ reproducible R code and an explicit discussion of model limitations.
 [View all research](research.qmd){.btn .btn-outline-primary}
 :::
 
+## Investment analytics
+
+::: {.research-note}
+### Mean–Variance Portfolio Lab
+
+Build an efficient frontier from real US industry returns, select a
+constrained maximum-Sharpe portfolio and compare its later performance with
+minimum variance and equal weighting. Includes practical implementation
+guidance, downloadable data and reproducible calculations.
+
+[Explore the portfolio lab](projects/efficient-frontier/index.qmd){.btn .btn-primary}
+:::
+
 ## Automation & AI
 
 Small, often overlooked tasks are useful places to try AI: turn rough notes

@@ -42,7 +42,8 @@ ntandosithole.com
 │   └── Markov Chain Modelling of No-Claims Discount Systems
 │       └── (research/markov-ncd/index.qmd)
 │
-├── Automation & AI Hub (projects/index.qmd)
+├── Projects Hub (projects/index.qmd)
+│   ├── Mean–Variance Portfolio Lab (projects/efficient-frontier/index.qmd — real industry returns, efficient frontier & holdout)
 │   ├── 01 · Rough Notes → Clear Handover (projects/notes-to-handover/index.qmd)
 │   ├── 02 · Instructions → Missing Questions (projects/instruction-check/index.qmd)
 │   ├── 03 · Two Versions → What Changed (projects/change-brief/index.qmd)
@@ -91,7 +92,13 @@ ntandosithole.com
   - Cleanly separates **policyholder migration mechanics** (transition matrix $\mathbf{P}$) from **commercial pricing scales** (discount vector $\boldsymbol{d}$), enabling actuaries to test transition rules and discount scales independently.
   - Highlights practical diagnostics (such as long-run concentration in the maximum-discount class) alongside explicit discussion of model limitations (Markov memorylessness, time homogeneity, lapses, and portfolio heterogeneity).
 
-### D. Automation & AI Projects (`projects/index.qmd` & `projects/*`)
+### D. Investment Analytics, Automation & AI Projects (`projects/index.qmd` & `projects/*`)
+
+#### Mean–Variance Portfolio Lab (projects/efficient-frontier)
+
+Uses Kenneth French's five value-weighted US industry portfolios and Treasury-bill returns. Fits an efficient frontier on 2015–2022 data, selects a long-only maximum-Sharpe portfolio under a concentration cap and evaluates fixed target weights on 2023–2025 returns with an explicit turnover-cost assumption. The interactive page compares maximum Sharpe, minimum variance and equal weighting, and explains investment mandates, implementation and monitoring.
+
+The original ZIPs, processed monthly data, source hashes, JavaScript optimiser and independent SciPy reference are downloadable. Run `node --test tests/portfolio.test.mjs` to check data alignment, optimisation constraints, independent numerical agreement and holdout calculations.
 
 #### 1. *Everyday AI Demonstrations* (`notes-to-handover`, `instruction-check`, `change-brief`)
 - **Main Aim:** Show how small, high-friction operational and analytical tasks between major deliverables can be assisted by structured prompting without hallucinating facts, owners, or commitments:
@@ -120,7 +127,7 @@ ntandosithole.com
 | `_includes/accessibility.html` | Dynamic skip-link injection and keyboard `tabindex="0"` management for scrollable tables, code, and MathJax |
 | `_includes/analytics.html` | Privacy-friendly GoatCounter analytics integration |
 | `assets/automation/*` | Browser & Node.js engines (`everyday-engine.js`, `review-engine.js`), UI controllers, fixtures, and downloadable source zip |
-| `tests/*.test.mjs` | 17 automated Node.js unit and integration tests covering prompt escaping, intake controls, SHA-256 grounding, and OpenAI Responses API error handling |
+| `tests/*.test.mjs` | Automated Node.js unit and integration tests covering prompt escaping, intake controls, SHA-256 grounding, and OpenAI Responses API error handling |
 | `_freeze/` | Pre-computed Quarto execution outputs for R research articles, enabling fast, deterministic CI builds |
 | `.github/workflows/publish.yml` | GitHub Actions CI/CD pipeline: runs `node --test tests/*.test.mjs`, renders Quarto, and publishes to `gh-pages` (`ntandosithole.com`) |
 
