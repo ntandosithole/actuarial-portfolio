@@ -82,6 +82,34 @@ reproducible R code and an explicit discussion of model limitations.
 [View all research](research.qmd){.btn .btn-outline-primary}
 :::
 
+## Actuarial Valuation & Capital Labs
+
+Interactive browser and Node.js workbenches built on transparent synthetic ZAR assumptions, with full reconciliation tables, seeded Monte Carlo checks and downloadable outputs.
+
+::: {.research-note}
+### IFRS 17 Measurement & CSM Roll-forward Lab
+
+Build Fulfilment Cash Flows, a confidence-level Risk Adjustment and the Contractual Service Margin from first principles under the General Measurement Model, then stress mid-term assumption unlocks, Loss Component creation and locked-in vs current discount curves.
+
+[Explore the IFRS 17 lab](projects/ifrs17-csm/index.qmd){.btn .btn-primary}
+:::
+
+::: {.research-note}
+### SAM-style Capital Aggregation & Diversification Lab
+
+Aggregate 15 synthetic one-year 99.5% stand-alone risk charges across a two-level correlation hierarchy into Basic SCR and total SCR, attribute diversified capital with Euler's rule, repair non-PSD stressed matrices and compare the square-root formula against Gaussian and Student-*t* copulas.
+
+[Explore the capital lab](projects/sam-capital/index.qmd){.btn .btn-primary}
+:::
+
+::: {.research-note}
+### Cell Captive Economics & Capital Release Lab
+
+Project a ring-fenced third-party cell captive account across deterministic revenue waterfalls and 5,000 correlated claims paths to evaluate binder commission, fronting fees, reinsurance cessions, solvency buffer dividend gates, deficit carry-forward clauses and run-off capital release.
+
+[Explore the cell captive lab](projects/cell-captive/index.qmd){.btn .btn-primary}
+:::
+
 ## Investment analytics
 
 ::: {.research-note}

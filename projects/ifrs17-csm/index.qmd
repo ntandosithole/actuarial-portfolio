@@ -1,0 +1,408 @@
+---
+pagetitle: "IFRS 17 Measurement & CSM Roll-forward Lab"
+description: "Project a synthetic 10-year term-assurance cohort under the IFRS 17 General Measurement Model, trace BEL, Risk Adjustment, CSM unlocking and Loss Component emergence, and reconcile lifetime insurance revenue to cash flows in ZAR."
+page-layout: full
+toc: false
+css: ../../assets/ifrs17/style.css
+---
+
+```{=html}
+<header class="if17-hero">
+  <p class="if17-kicker">Life valuation &amp; financial reporting · Synthetic cohort</p>
+  <h1>Defer unearned profit. Trace every unlock.</h1>
+  <p>Explore how the IFRS 17 General Measurement Model builds Fulfilment Cash Flows and the Contractual Service Margin at initial recognition, unlocks for non-financial assumption changes at locked-in rates, and separates underwriting performance from insurance finance effects.</p>
+  <div class="if17-facts">
+    <div><strong>10-year GMM</strong><span>Synthetic level-premium term cohort</span></div>
+    <div><strong>R13.51m CSM</strong><span>Default day-one unearned profit</span></div>
+    <div><strong>ZAR roll-forward</strong><span>Exact CSM, LRC &amp; cash-profit identities</span></div>
+  </div>
+</header>
+```
+
+## IFRS 17 Measurement & CSM Roll-forward Lab
+
+Under **IFRS 17 Insurance Contracts**, an insurer cannot recognise expected underwriting profit at contract inception while immediately recognising expected losses on onerous groups. Instead, under the **General Measurement Model (GMM)**, future cash inflows and outflows are discounted at current market-consistent rates into a **Best Estimate Liability (BEL)**, loaded with an explicit **Risk Adjustment (RA)** for non-financial risk, and paired with a **Contractual Service Margin (CSM)** that releases unearned profit as insurance coverage is provided.
+
+This interactive laboratory projects a single **synthetic, illustrative group of 10-year level-premium term-assurance policies** denominated in **South African Rand (ZAR)**. None of the mortality, lapse, expense, yield-curve or confidence-level parameters represent regulatory, company or market figures; they are constructed solely to make IFRS 17 analysis-of-movement mechanics transparent and auditable.
+
+## Stress-test the cohort and roll-forward
+
+Select an actuarial scenario preset or vary pricing, decrements, the Risk Adjustment confidence level and mid-term basis unlocks. Watch how non-financial future-service revisions adjust the CSM at **locked-in** discount rates (until the CSM reaches zero and spills into a **Loss Component**), whereas current discount-rate shifts pass directly through **Insurance Finance Expense**.
+
+```{=html}
+<div class="if17-banner">
+  <strong>Synthetic educational model:</strong> All inputs and outputs below are illustrative ZAR projections for a single simplified GMM term-assurance cohort (no PAA/VFA, no reinsurance held, no incurred-claims reserve and no tax).
+</div>
+
+<div class="if17-preset-bar">
+  <label for="if17-preset">Actuarial scenario preset
+    <select id="if17-preset">
+      <option value="default" selected>Default: Adverse +25% mortality &amp; lapse unlock at Year 3 (absorbed by CSM)</option>
+      <option value="unshocked">Unshocked baseline: Best-estimate emergence with no mid-term revision</option>
+      <option value="severe">Severe adverse (+40% decrements &amp; -150 bps rate cut at Year 3) → Loss Component</option>
+      <option value="onerous">Day-one onerous pricing (0.32% premium rate → immediate day-1 Loss Component)</option>
+      <option value="favourable">Favourable unlock (-20% mortality &amp; lapse improvement at Year 3)</option>
+      <option value="custom">Custom parameter selection</option>
+    </select>
+  </label>
+  <button type="button" id="if17-reset" class="btn btn-outline-primary">Reset to default</button>
+</div>
+
+<div class="if17-controls">
+  <label for="if17-policies">Cohort size (policies)
+    <select id="if17-policies">
+      <option value="2500">2,500 policies</option>
+      <option value="5000">5,000 policies</option>
+      <option value="10000" selected>10,000 policies</option>
+      <option value="25000">25,000 policies</option>
+      <option value="50000">50,000 policies</option>
+    </select>
+  </label>
+  <label for="if17-sum-assured">Sum assured / policy
+    <select id="if17-sum-assured">
+      <option value="250000">R250,000</option>
+      <option value="500000" selected>R500,000</option>
+      <option value="1000000">R1,000,000</option>
+      <option value="2000000">R2,000,000</option>
+    </select>
+  </label>
+  <label for="if17-premium-rate">Annual premium (% SA)
+    <select id="if17-premium-rate">
+      <option value="0.0028">0.28% (R1,400 on R500k)</option>
+      <option value="0.0032">0.32% (R1,600 on R500k)</option>
+      <option value="0.0038">0.38% (R1,900 on R500k)</option>
+      <option value="0.0045" selected>0.45% (R2,250 on R500k)</option>
+      <option value="0.0052">0.52% (R2,600 on R500k)</option>
+      <option value="0.006">0.60% (R3,000 on R500k)</option>
+    </select>
+  </label>
+  <label for="if17-mortality-mult">Mortality multiplier
+    <select id="if17-mortality-mult">
+      <option value="0.75">0.75× base table</option>
+      <option value="0.9">0.90× base table</option>
+      <option value="1" selected>1.00× base table</option>
+      <option value="1.15">1.15× base table</option>
+      <option value="1.3">1.30× base table</option>
+      <option value="1.5">1.50× base table</option>
+    </select>
+  </label>
+  <label for="if17-lapse">Annual lapse rate
+    <select id="if17-lapse">
+      <option value="0">0% p.a.</option>
+      <option value="0.03">3% p.a.</option>
+      <option value="0.06" selected>6% p.a.</option>
+      <option value="0.1">10% p.a.</option>
+      <option value="0.15">15% p.a.</option>
+    </select>
+  </label>
+  <label for="if17-inflation">Expense inflation
+    <select id="if17-inflation">
+      <option value="0.02">2.0% p.a.</option>
+      <option value="0.05" selected>5.0% p.a.</option>
+      <option value="0.07">7.0% p.a.</option>
+      <option value="0.1">10.0% p.a.</option>
+    </select>
+  </label>
+  <label for="if17-base-rate">Locked-in base spot rate
+    <select id="if17-base-rate">
+      <option value="0.055">5.5% (+1.0% slope)</option>
+      <option value="0.07">7.0% (+1.0% slope)</option>
+      <option value="0.085" selected>8.5% (+1.0% slope)</option>
+      <option value="0.1">10.0% (+1.0% slope)</option>
+      <option value="0.115">11.5% (+1.0% slope)</option>
+    </select>
+  </label>
+  <label for="if17-confidence">RA confidence level
+    <select id="if17-confidence">
+      <option value="0.65">65th percentile</option>
+      <option value="0.75" selected>75th percentile</option>
+      <option value="0.85">85th percentile</option>
+      <option value="0.9">90th percentile</option>
+      <option value="0.95">95th percentile</option>
+    </select>
+  </label>
+  <label for="if17-direction">Mid-term unlock direction
+    <select id="if17-direction">
+      <option value="none">None (no basis revision)</option>
+      <option value="adverse" selected>Adverse (+mortality &amp; +lapse)</option>
+      <option value="favourable">Favourable (-mortality &amp; -lapse)</option>
+    </select>
+  </label>
+  <label for="if17-shock-year">Basis change at end of
+    <select id="if17-shock-year">
+      <option value="1">Year 1</option>
+      <option value="2">Year 2</option>
+      <option value="3" selected>Year 3</option>
+      <option value="4">Year 4</option>
+      <option value="5">Year 5</option>
+      <option value="7">Year 7</option>
+    </select>
+  </label>
+  <label for="if17-shock-size">Decrement revision size
+    <select id="if17-shock-size">
+      <option value="0">0%</option>
+      <option value="0.1">10%</option>
+      <option value="0.2">20%</option>
+      <option value="0.25" selected>25%</option>
+      <option value="0.4">40%</option>
+      <option value="0.55">55%</option>
+    </select>
+  </label>
+  <label for="if17-rate-shock">Current rate shift at unlock
+    <select id="if17-rate-shock">
+      <option value="-0.02">-200 bps</option>
+      <option value="-0.015">-150 bps</option>
+      <option value="-0.01">-100 bps</option>
+      <option value="0" selected>0 bps (unchanged)</option>
+      <option value="0.01">+100 bps</option>
+      <option value="0.02">+200 bps</option>
+    </select>
+  </label>
+  <label for="if17-experience">Unlock-year experience
+    <select id="if17-experience">
+      <option value="true" selected>Follows revised basis (experience variance)</option>
+      <option value="false">Matches opening basis (pure future unlock)</option>
+    </select>
+  </label>
+  <label for="if17-steps">Time-step granularity
+    <select id="if17-steps">
+      <option value="1" selected>Annual steps (1/yr)</option>
+      <option value="12">Monthly steps (12/yr)</option>
+    </select>
+  </label>
+</div>
+
+<p id="if17-status" class="if17-status" role="status" aria-live="polite"></p>
+<div id="if17-metrics" class="if17-metrics" aria-label="IFRS 17 headline valuation metrics"></div>
+
+<div class="if17-plots">
+  <section class="if17-chart">
+    <h3>Initial recognition building blocks (t = 0)</h3>
+    <p>Liability sign convention: negative = expected net inflow · positive = liability / outflow</p>
+    <div id="if17-waterfall" aria-label="Initial recognition waterfall from present value of premiums, claims, expenses, risk adjustment and acquisition cash flows to initial CSM or loss component"></div>
+    <ul class="if17-legend">
+      <li><i style="background:#167f78"></i>PV Premiums inflow</li>
+      <li><i style="background:#425b79"></i>PV Claims &amp; expenses</li>
+      <li><i style="background:#0d2742"></i>BEL subtotal</li>
+      <li><i style="background:#a8752a"></i>Risk Adjustment</li>
+      <li><i style="background:#2a8c8c"></i>Initial CSM</li>
+      <li><i style="background:#b14a53"></i>Loss Component</li>
+    </ul>
+    <p>Hover over bars for exact ZAR values. Non-onerous cohorts establish an Initial CSM equal to net expected inflows after acquisition costs, bringing day-one net LRC to R0.</p>
+  </section>
+
+  <section class="if17-chart">
+    <h3>Balance-sheet &amp; revenue trajectory (Years 0–10)</h3>
+    <p>Closing CSM, closing LRC, annual Insurance Revenue and Loss Component over coverage</p>
+    <div id="if17-trajectory" aria-label="Coverage-period trajectory of closing CSM, closing Liability for Remaining Coverage, annual insurance revenue and loss component"></div>
+    <ul class="if17-legend">
+      <li><i style="background:#167f78"></i>Closing CSM (solid)</li>
+      <li><i style="background:#0d2742"></i>Closing LRC (solid)</li>
+      <li><i style="background:#a8752a"></i>Insurance Revenue (dashed)</li>
+      <li><i style="background:#b14a53"></i>Loss Component (dotted, when &gt; R0)</li>
+    </ul>
+    <p>Early in a level-premium term contract, future premiums exceed near-term mortality costs so BEL (and often total LRC) is negative; as cohorts age, LRC turns positive before running off to R0 at expiry.</p>
+  </section>
+</div>
+
+<h3>CSM &amp; Loss Component analysis of movement</h3>
+<div class="if17-scroll" role="region" aria-label="Contractual Service Margin and Loss Component annual roll-forward" tabindex="0">
+  <table class="if17-table">
+    <caption>Annual Contractual Service Margin roll-forward and closing Loss Component in ZAR (rounded to nearest rand). Identity: Opening CSM + New business + Locked-in interest + Future-service unlock − CSM release = Closing CSM.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Year</th>
+        <th scope="col">Opening CSM</th>
+        <th scope="col">New business</th>
+        <th scope="col">Locked-in interest</th>
+        <th scope="col">Future-service unlock</th>
+        <th scope="col">CSM release</th>
+        <th scope="col">Closing CSM</th>
+        <th scope="col">Closing Loss Comp.</th>
+      </tr>
+    </thead>
+    <tbody id="if17-csm-body"></tbody>
+    <tfoot id="if17-csm-foot"></tfoot>
+  </table>
+</div>
+
+<h3>Liability for Remaining Coverage &amp; Statement of Profit or Loss</h3>
+<div class="if17-scroll" role="region" aria-label="Liability for Remaining Coverage and annual IFRS 17 Profit or Loss summary" tabindex="0">
+  <table class="if17-table">
+    <caption>Annual LRC balances and IFRS 17 Statement of Profit or Loss lines in ZAR. Highlighted row marks the active assumption-change year.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Year</th>
+        <th scope="col">In-force (close)</th>
+        <th scope="col">Opening LRC</th>
+        <th scope="col">Premiums</th>
+        <th scope="col">Insurance Revenue</th>
+        <th scope="col">Service Expenses</th>
+        <th scope="col">Service Result</th>
+        <th scope="col">Finance Expense</th>
+        <th scope="col">Profit / (Loss)</th>
+        <th scope="col">Closing LRC</th>
+      </tr>
+    </thead>
+    <tbody id="if17-pnl-body"></tbody>
+    <tfoot id="if17-pnl-foot"></tfoot>
+  </table>
+</div>
+
+<div class="if17-split-tables">
+  <div class="if17-scroll" role="region" aria-label="Initial recognition valuation building blocks" tabindex="0">
+    <table class="if17-table if17-table-compact">
+      <caption>Initial recognition summary (t = 0, immediately before day-one cash flows).</caption>
+      <thead>
+        <tr><th scope="col">Day-1 building block</th><th scope="col">ZAR</th></tr>
+      </thead>
+      <tbody id="if17-init-body"></tbody>
+    </table>
+  </div>
+  <div class="if17-scroll" role="region" aria-label="Lifetime insurance revenue decomposition and cash-profit reconciliation" tabindex="0">
+    <table class="if17-table if17-table-compact">
+      <caption>Lifetime Insurance Revenue components &amp; reconciliation to net cash flows.</caption>
+      <thead>
+        <tr><th scope="col">Lifetime P&amp;L component</th><th scope="col">ZAR</th></tr>
+      </thead>
+      <tbody id="if17-rev-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="if17-note"><p id="if17-interpretation"></p></div>
+
+<div class="if17-buttonrow">
+  <button type="button" id="if17-download-csv" class="btn btn-primary">Download annual roll-forward CSV</button>
+  <button type="button" id="if17-download-json" class="btn btn-outline-primary">Download full projection &amp; metadata JSON</button>
+</div>
+<noscript>The interactive IFRS 17 roll-forward lab requires JavaScript. The mathematical specification and baseline walkthrough are presented below.</noscript>
+```
+
+## The mathematics of the General Measurement Model
+
+Let $h = 1 / m$ be the step length in years ($m \in \{1, 12\}$) across $n = T m$ steps. Premiums $P_k$, attributable maintenance expenses $E_k$ and (at $k = 0$) direct acquisition cash flows $A_0$ occur at the **start** of step $k$; death claims of sum assured $S$ and lapses occur at the **end** of step $k$ (deaths before lapses); reporting dates sit immediately before start-of-step cash flows.
+
+Mortality follows a Gompertz–Makeham force $\mu(x) = a + b c^x$ scaled by multiplier $\theta$. Over $[x_k, x_k + h]$, the integrated force and step decrements are
+
+$$
+H_k = a h + \frac{b c^{x_k}(c^h - 1)}{\ln c}, \qquad q_k = 1 - e^{-\theta H_k}, \qquad l_k = 1 - (1 - l_{\text{ann}})^h.
+$$
+
+At initial recognition, the locked-in spot curve $r(u) = r_0 + s \min(u, 10)/10$ defines locked-in discount factors $D(j) = (1 + r(j h))^{-j h}$ and one-step locked-in forward accumulation factors $F_k = D(k)/D(k+1)$. Under a subsequent parallel discount-rate shift $\Delta r$, each step discounts at $[F_k (1 + \Delta r)^h]^{-1}$.
+
+### Fulfilment Cash Flows, initial CSM and day-one Loss Component
+
+For $N_t$ policies in force at step $t$, let $p_{t,k}$ denote the survival-in-force probability from $t$ to the start of step $k$ and $v(t,k)$ the current multi-step discount factor. Per-policy present values of premiums, expenses and claims are
+
+$$
+\text{PV}^{\text{prem}}_t = \sum_{k=t}^{n-1} p_{t,k} P_k v(t,k), \qquad
+\text{PV}^{\text{exp}}_t = \sum_{k=t}^{n-1} p_{t,k} E_k v(t,k), \qquad
+\text{PV}^{\text{clm}}_t = \sum_{k=t}^{n-1} p_{t,k} q_k S \, v(t,k+1).
+$$
+
+Because death in step $k$ is mutually exclusive across steps for a single life, the random present value $X_t$ of future death claims for one policy has second moment $\mathbb{E}[X_t^2] = \sum_{k=t}^{n-1} p_{t,k} q_k [S \, v(t,k+1)]^2$ and variance $\operatorname{Var}(X_t) = \mathbb{E}[X_t^2] - (\text{PV}^{\text{clm}}_t)^2$. Using the confidence-level technique under an independent-lives normal approximation at confidence level $\alpha$,
+
+$$
+\text{BEL}_t = N_t \left(\text{PV}^{\text{exp}}_t + \text{PV}^{\text{clm}}_t - \text{PV}^{\text{prem}}_t\right), \qquad
+\text{RA}_t = \Phi^{-1}(\alpha)\sqrt{N_t \operatorname{Var}(X_t)}, \qquad
+\text{FCF}_t = \text{BEL}_t + \text{RA}_t.
+$$
+
+Including total day-one direct acquisition cash flows $A_0$, initial recognition sets
+
+$$
+\text{CSM}_0 = \max\!\big(0, -(\text{FCF}_0 + A_0)\big), \qquad
+\text{LC}_0 = \max\!\big(0, \text{FCF}_0 + A_0\big).
+$$
+
+### Subsequent CSM roll-forward, Loss Component and coverage units
+
+Over step $t$, the CSM accretes interest at the **locked-in** forward rate $i^{\text{lock}}_t = F_t - 1$: $\widetilde{\text{CSM}}_t = \text{CSM}_t (1 + i^{\text{lock}}_t)$. Changes in Fulfilment Cash Flows relating to future service are measured on the **locked-in** curve:
+
+$$
+\Delta \text{FCF}^{\text{lock}}_t = \left(\text{BEL}^{\text{close, lock}}_{t+1} - \text{BEL}^{\text{exp, lock}}_{t+1}\right) + \left(\text{RA}^{\text{close, lock}}_{t+1} - \text{RA}^{\text{exp, lock}}_{t+1}\right).
+$$
+
+Favourable changes ($\Delta \text{FCF}^{\text{lock}}_t < 0$) reverse any existing pre-change Loss Component $\widetilde{\text{LC}}_t$ first before increasing the CSM; adverse changes ($\Delta \text{FCF}^{\text{lock}}_t > 0$) reduce $\widetilde{\text{CSM}}_t$ down to zero before creating or enlarging the Loss Component:
+
+$$
+\text{CSM}^{\text{adj}}_t = \max\!\Big(0,\; \widetilde{\text{CSM}}_t - \widetilde{\text{LC}}_t - \Delta \text{FCF}^{\text{lock}}_t\Big), \qquad
+\text{LC}_{t+1} = \max\!\Big(0,\; \widetilde{\text{LC}}_t + \Delta \text{FCF}^{\text{lock}}_t - \widetilde{\text{CSM}}_t\Big).
+$$
+
+Coverage units equal sum assured in force multiplied by time ($N_t S h$ in the current step and $\text{CU}^{\text{fut}}_{t+1}$ over remaining steps on the closing basis), giving the coverage-unit release proportion and closing CSM:
+
+$$
+\omega_t = \frac{N_t S h}{N_t S h + \text{CU}^{\text{fut}}_{t+1}}, \qquad
+\text{CSM}^{\text{rel}}_t = \omega_t \, \text{CSM}^{\text{adj}}_t, \qquad
+\text{CSM}_{t+1} = (1 - \omega_t)\,\text{CSM}^{\text{adj}}_t.
+$$
+
+Unamortised acquisition cash flows release on the same coverage-unit proportion $\omega_t$.
+
+### Insurance Revenue, Service Expenses and Insurance Finance Expense
+
+When a Loss Component exists, IFRS 17.51 allocates a loss-component proportion $\lambda_t$ to expected outflows and RA release so those loss-reversing amounts are excluded from Insurance Revenue:
+
+$$
+\text{Revenue}_t = (1 - \lambda_t)\left(C^{\text{exp}}_t + E_t + \text{RA}^{\text{rel}}_t + A^{\text{rel}}_t\right) + \text{CSM}^{\text{rel}}_t,
+$$
+
+$$
+\text{ServiceExpenses}_t = C^{\text{act}}_t + E_t + A^{\text{rel}}_t + \text{LossesAndReversals}_t,
+$$
+
+where current-period claims experience variance ($C^{\text{exp}}_t - C^{\text{act}}_t$) flows straight into the **Insurance Service Result** ($\text{Revenue}_t - \text{ServiceExpenses}_t$). Meanwhile, interest accretion on BEL and RA at the current rate, interest accretion on CSM at the locked-in rate, and the discount-rate revaluation difference between current and locked-in curves combine into **Insurance Finance Expense** — keeping financial market movements separate from underwriting margin.
+
+## Walkthrough of the default valuation result
+
+Under the default synthetic parameters (**10,000 policies**, **R500,000** sum assured, **0.45%** annual premium rate = **R2,250** per policy, entry age **40**, **6%** annual lapse, **R450** Year-1 maintenance expense escalating at **5%**, **R1,500** day-one acquisition cost per policy, **8.5%–9.5%** locked-in spot curve and **75th-percentile** Risk Adjustment):
+
+1. **Initial recognition ($t = 0$):** Expected future premiums have a present value of **R125,143,297** against **R63,895,713** of expected death claims and **R29,637,969** of attributable maintenance expenses, giving an initial BEL of **-R31,609,615** (a net expected inflow). Independent mortality process uncertainty has standard deviation **R4,599,310**; multiplied by $z_{0.75} = 0.6745$, the initial Risk Adjustment is **R3,102,188**, yielding Fulfilment Cash Flows of **-R28,507,427**. Deducting **R15,000,000** of day-one acquisition cash flows leaves **R13,507,427** of unearned profit, deferred as the **Initial CSM** (with **R0** Loss Component and **R0** net LRC prior to cash flows).
+2. **Years 1–2 emergence:** In Policy Year 1, the CSM accretes **R1,161,639** of locked-in interest and releases **R1,925,545** into Insurance Revenue (**R18,342,565** total Year 1 revenue), generating an Insurance Service Result of **R2,259,892** and profit before tax of **R2,001,892**.
+3. **Year 3 adverse +25% unlock:** In the default scenario, actual Year 3 decrements and the end-of-Year-3 valuation basis shift adversely by **+25%**. Actual Year 3 death claims of **R12,214,763** exceed expected claims of **R9,774,526**, producing an immediate current-period experience variance in Year 3 Insurance Service Result (**-R2,006,389**). At the end of Year 3, the pre-change CSM of **R12,970,437** (**R11,899,454** opening + **R1,070,984** locked-in interest) absorbs the entire **-R12,501,992** future-service FCF increase, leaving **R391,974** closing CSM after a **R76,472** Year 3 release and keeping the Loss Component at **R0**.
+4. **Comparison presets:** Switching to the **Unshocked baseline** releases **R21,612,399** of CSM over the decade for **R185,246,794** lifetime Insurance Revenue and **R13,252,950** cumulative profit before tax. Conversely, selecting the **Severe adverse (+40% & -150 bps)** preset overwhelms the Year 3 CSM buffer, extinguishing CSM to **R0**, recognising a **R6,320,892** closing Loss Component in Year 3 underwriting results, and routing the **-150 bps** discount-rate cut into **R2,855,982** of Year 3 Insurance Finance Expense.
+
+## How this supports actuarial governance in practice
+
+```{=html}
+<div class="if17-steps">
+  <article>
+    <h3>1. Pricing &amp; onerous-group testing</h3>
+    <p>Before launching or repricing a protection cohort, test where lower premium rates, elevated acquisition spend or higher Risk Adjustment percentiles exhaust the day-one CSM buffer and trigger immediate onerous-group loss recognition under IFRS 17.47.</p>
+  </article>
+  <article>
+    <h3>2. Analysis of Movement sign-off</h3>
+    <p>Valuation committees rely on exact roll-forward identities. Separating current-period claims variance (P&amp;L today) from future-service basis revisions (CSM unlock at locked-in rates) prevents misattributing assumption changes to in-period underwriting margin.</p>
+  </article>
+  <article>
+    <h3>3. Asset–liability &amp; finance volatility</h3>
+    <p>Because the GMM locks in the inception discount curve for CSM accretion and unlocking while revaluing BEL and RA at current rates, unhedged duration mismatches surface in Insurance Finance Expense unless managed alongside asset fair-value movements or OCI elections.</p>
+  </article>
+  <article>
+    <h3>4. Coverage-unit &amp; RA policy calibration</h3>
+    <p>Compare annual versus monthly stepping and vary cohort sizes from 2,500 to 50,000 lives to observe how pooling diversifies mortality process risk ($\propto \sqrt{N}$) relative to BEL ($\propto N$) and alters the timing of Risk Adjustment release.</p>
+  </article>
+</div>
+```
+
+## Assumptions, scope and limitations
+
+- **100% synthetic and illustrative data:** All cohort sizes, Gompertz–Makeham mortality parameters ($a = 0.0005$, $b = 0.00003$, $c = 1.1$), lapse rates, ZAR expense levels, yield curves and shock magnitudes are synthetic educational inputs. They do **not** represent South African Prudential Authority (SAM), ASSA mortality tables, JSE swap/bond curves or any insurer's actual portfolio.
+- **Single contract group under GMM only:** The model projects one homogeneous new-business cohort under the General Measurement Model. It does not implement the Premium Allocation Approach (PAA) used for short-duration contracts or the Variable Fee Approach (VFA) used for direct participating contracts.
+- **Omitted balance-sheet items:** Reinsurance contracts held, Liability for Incurred Claims (LIC — claims are assumed settled at step-end), the IFRS 17.88 OCI disaggregation option for insurance finance income/expense, policy loans, alterations, riders and corporate/policyholder tax (such as South African four-funds life tax) are excluded.
+- **Simplified Risk Adjustment:** The Risk Adjustment captures independent binomial/Bernoulli mortality process variance only ($\Phi^{-1}(\alpha)\sqrt{N \operatorname{Var}(X)}$). Production IFRS 17 implementations typically incorporate parameter/trend uncertainty, lapse and expense risk, catastrophe risk or a multi-year cost-of-capital approach across diversified portfolios.
+
+The calculation engine (`assets/ifrs17/model.js`) has zero external dependencies and is verified by an automated Node test suite checking closed-form two-year hand calculations, step- and annual-level CSM and LRC roll-forward identities, onerous-contract loss-share allocation, CSM absorption versus loss-component creation, lifetime cash-profit equivalence and input validation:
+
+```bash
+node --test tests/ifrs17.test.mjs
+```
+
+[More projects](../index.qmd) · [Back to the portfolio](../../index.qmd)
+
+```{=html}
+<script src="../../assets/ifrs17/model.js"></script>
+<script src="../../assets/ifrs17/ui.js"></script>
+```

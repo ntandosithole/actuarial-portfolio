@@ -1,10 +1,40 @@
 ---
 title: "Projects"
-description: "Practical projects in investment analytics, automation and AI, with inspectable data, methods and examples."
+description: "Interactive projects in actuarial valuations, capital modelling, cell captives, investment analytics, automation and AI, with inspectable data, methods and tests."
 page-layout: full
 toc: false
 css: ../assets/automation/everyday.css
 ---
+
+## Actuarial valuation & capital labs
+
+Interactive, dependency-free actuarial workbenches built on transparent synthetic ZAR cohorts and balance sheets. Every formula, roll-forward identity and seeded simulation is verified by automated Node.js unit tests.
+
+```{=html}
+<div class="everyday-grid">
+<article class="everyday-card">
+  <p class="everyday-kicker">IFRS 17 · General Measurement Model</p>
+  <h2><a href="ifrs17-csm/index.html">IFRS 17 Measurement &amp; CSM Roll-forward Lab</a></h2>
+  <p>Project a synthetic 10-year term-assurance cohort in ZAR from Fulfilment Cash Flows, Risk Adjustment and initial CSM through coverage-unit release, mid-term assumption unlocks, Loss Component creation and Insurance Finance Expense.</p>
+  <p class="everyday-note">Full LRC &amp; P&amp;L reconciliation · CSV/JSON export</p>
+  <a class="btn btn-primary" href="ifrs17-csm/index.html">Open the IFRS 17 lab</a>
+</article>
+<article class="everyday-card">
+  <p class="everyday-kicker">SAM / Solvency · 99.5% VaR &amp; Copulas</p>
+  <h2><a href="sam-capital/index.html">SAM-style Capital Aggregation &amp; Diversification Lab</a></h2>
+  <p>Aggregate one-year 99.5% stand-alone risk charges across a two-level correlation hierarchy into BSCR and SCR, allocate diversified capital via Euler's rule, stress contagion with PSD shrinkage repair, and compare Gaussian vs Student-<em>t</em> copulas.</p>
+  <p class="everyday-note">15 sub-risks · 50k seeded Monte Carlo check</p>
+  <a class="btn btn-primary" href="sam-capital/index.html">Open the capital lab</a>
+</article>
+<article class="everyday-card">
+  <p class="everyday-kicker">Alternative Risk Transfer · ZAR</p>
+  <h2><a href="cell-captive/index.html">Cell Captive Economics &amp; Capital Release Lab</a></h2>
+  <p>Model a ring-fenced third-party cell captive across deterministic waterfalls and 5,000 correlated claims paths to see how fees, quota-share and stop-loss treaties, solvency buffer gates and deficit carry-forward clauses split profit and tail risk.</p>
+  <p class="everyday-note">7 treaty structures · capital release &amp; fan charts</p>
+  <a class="btn btn-primary" href="cell-captive/index.html">Open the cell captive lab</a>
+</article>
+</div>
+```
 
 ## Investment analytics
 

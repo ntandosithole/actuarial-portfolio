@@ -17,6 +17,12 @@ project:
     - assets/portfolio/*.css
     - assets/portfolio/*.png
     - assets/portfolio/*.zip
+    - assets/ifrs17/*.js
+    - assets/ifrs17/*.css
+    - assets/sam-capital/*.js
+    - assets/sam-capital/*.css
+    - assets/cell-captive/*.js
+    - assets/cell-captive/*.css
     - research/claims-reinsurance-simulation/*.svg
 
 lang: en-GB

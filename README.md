@@ -43,6 +43,9 @@ ntandosithole.com
 │       └── (research/markov-ncd/index.qmd)
 │
 ├── Projects Hub (projects/index.qmd)
+│   ├── IFRS 17 Measurement & CSM Roll-forward Lab (projects/ifrs17-csm/index.qmd)
+│   ├── SAM-style Capital Aggregation & Diversification Lab (projects/sam-capital/index.qmd)
+│   ├── Cell Captive Economics & Capital Release Lab (projects/cell-captive/index.qmd)
 │   ├── Mean–Variance Portfolio Lab (projects/efficient-frontier/index.qmd — real industry returns, efficient frontier & holdout)
 │   ├── 01 · Rough Notes → Clear Handover (projects/notes-to-handover/index.qmd)
 │   ├── 02 · Instructions → Missing Questions (projects/instruction-check/index.qmd)
@@ -92,7 +95,19 @@ ntandosithole.com
   - Cleanly separates **policyholder migration mechanics** (transition matrix $\mathbf{P}$) from **commercial pricing scales** (discount vector $\boldsymbol{d}$), enabling actuaries to test transition rules and discount scales independently.
   - Highlights practical diagnostics (such as long-run concentration in the maximum-discount class) alongside explicit discussion of model limitations (Markov memorylessness, time homogeneity, lapses, and portfolio heterogeneity).
 
-### D. Investment Analytics, Automation & AI Projects (`projects/index.qmd` & `projects/*`)
+### D. Actuarial Valuation, Capital, Investment & AI Projects (`projects/index.qmd` & `projects/*`)
+
+#### IFRS 17 Measurement & CSM Roll-forward Lab (`projects/ifrs17-csm/`)
+
+A dependency-free JavaScript engine (`assets/ifrs17/model.js`) and interactive Quarto workbench implementing the IFRS 17 General Measurement Model on a synthetic 10-year ZAR level-premium term-assurance cohort (annual or monthly time steps). Decomposes initial recognition into Best Estimate Liability, confidence-level Risk Adjustment, acquisition cash flows, Contractual Service Margin and day-one Loss Component, and reconciles subsequent-measurement CSM and Liability for Remaining Coverage roll-forwards, Insurance Revenue, Insurance Service Expenses and Insurance Finance Expense back to lifetime net cash flows (`node --test tests/ifrs17.test.mjs`).
+
+#### SAM-style Capital Aggregation & Diversification Lab (`projects/sam-capital/`)
+
+A dependency-free browser and Node.js workbench (`assets/sam-capital/model.js`) illustrating two-level variance–covariance capital aggregation across 15 synthetic sub-risks in ZAR (`R million`), chain-rule Euler marginal capital allocation, correlation contagion stress testing, Cholesky positive-semi-definiteness diagnostics with minimum-$\lambda$ identity shrinkage repair, and a seeded common-random-numbers Monte Carlo comparison of Gaussian versus Student-$t$ copulas (`node --test tests/sam-capital.test.mjs`).
+
+#### Cell Captive Economics & Capital Release Lab (`projects/cell-captive/`)
+
+A dependency-free simulation engine (`assets/cell-captive/model.js`) and interactive Quarto lab modelling a stylised ring-fenced third-party cell captive in ZAR. Combines a deterministic annual revenue and balance-sheet waterfall with a seeded AR(1) mean-preserving lognormal claims simulator and common-random-number comparisons across seven quota-share, aggregate stop-loss and deficit carry-forward structures (`node --test tests/cell-captive.test.mjs`).
 
 #### Mean–Variance Portfolio Lab (projects/efficient-frontier)
 
@@ -126,8 +141,10 @@ The original ZIPs, processed monthly data, source hashes, JavaScript optimiser a
 | `theme.scss` / `styles.css` | Custom navy/teal design system, responsive grids, accessibility focus styles, and `@media print` rules |
 | `_includes/accessibility.html` | Dynamic skip-link injection and keyboard `tabindex="0"` management for scrollable tables, code, and MathJax |
 | `_includes/analytics.html` | Privacy-friendly GoatCounter analytics integration |
+| `assets/{ifrs17,sam-capital,cell-captive}/*` | Browser & Node.js actuarial calculation engines, seeded Monte Carlo simulators, SVG UI controllers, and scoped CSS |
+| `assets/portfolio/*` | Mean–variance quadratic optimiser, French industry return dataset, SciPy reference fixtures, and downloadable source bundle |
 | `assets/automation/*` | Browser & Node.js engines (`everyday-engine.js`, `review-engine.js`), UI controllers, fixtures, and downloadable source zip |
-| `tests/*.test.mjs` | Automated Node.js unit and integration tests covering prompt escaping, intake controls, SHA-256 grounding, and OpenAI Responses API error handling |
+| `tests/*.test.mjs` | Automated Node.js unit and integration tests covering IFRS 17 roll-forwards, SAM aggregation & copulas, cell captive waterfalls, mean–variance optimisation, and AI workflow controls |
 | `_freeze/` | Pre-computed Quarto execution outputs for R research articles, enabling fast, deterministic CI builds |
 | `.github/workflows/publish.yml` | GitHub Actions CI/CD pipeline: runs `node --test tests/*.test.mjs`, renders Quarto, and publishes to `gh-pages` (`ntandosithole.com`) |
 

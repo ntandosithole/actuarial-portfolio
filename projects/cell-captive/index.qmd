@@ -1,0 +1,621 @@
+---
+pagetitle: "Cell Captive Economics & Capital Release Lab"
+description: "Model a ring-fenced cell captive account in ZAR across deterministic and Monte Carlo loss paths: fronting fees, binder commission, quota-share and stop-loss reinsurance, solvency-gated profit shares, deficit carry-forward and run-off capital release."
+page-layout: full
+toc: false
+css: ../../assets/cell-captive/style.css
+---
+
+```{=html}
+<header class="cc-hero">
+  <p class="cc-kicker">Capital &amp; structuring · Synthetic ZAR illustration</p>
+  <h1>Ring-fence the cell. Gate the profit share.</h1>
+  <p>Project a stylised South African third-party cell captive account across deterministic and correlated Monte Carlo claims paths to see how binder commission, fronting fees, reinsurance, solvency buffers and deficit carry-forward clauses split risk and reward between cell owner and host insurer.</p>
+  <div class="cc-facts">
+    <div><strong>5–10 years</strong><span>Ring-fenced annual cell account</span></div>
+    <div><strong>5,000+ paths</strong><span>Correlated lognormal claims engine</span></div>
+    <div><strong>7 structures</strong><span>Common-random-number risk transfer check</span></div>
+  </div>
+</header>
+```
+
+## Cell Captive Economics & Capital Release Lab
+
+In a South African third-party or affinity cell captive arrangement, an
+affinity distributor, retailer, manufacturer or specialist underwriting
+manager (**the cell owner**) places insurance business into a contractually
+ring-fenced cell hosted on the licence and balance sheet of a registered
+insurer (**the host insurer**). The cell owner contributes seed capital,
+earns upfront commission or binder fees on gross written premium (**GWP**),
+and receives preference-share dividends (**profit share**) when underwriting
+and investment surpluses exceed the cell's capital requirement and management
+buffer.
+
+The commercial tension sits in the tail and in growth strain. Fast premium
+growth absorbs required capital before profit share can be released; a severe
+claims year can exhaust cell equity altogether. Because policyholders hold
+policies of the licensed host insurer, the host insurer must fund any negative
+cell equity and relies on **reinsurance** and **deficit carry-forward clauses**
+to limit unrecovered balance-sheet losses.
+
+```{=html}
+<div class="cc-disclaimer" role="note" aria-label="Synthetic data notice">
+  <p><strong>Synthetic &amp; illustrative model only (ZAR, pre-tax).</strong> Every parameter, capital factor and fee rate on this page is synthetic and constructed for educational analysis. Nothing here represents official Prudential Authority Solvency Assessment and Management (SAM) rules, statutory binder-fee caps, legal shareholder agreements or figures from any insurer or cell owner.</p>
+</div>
+```
+
+## Stress the cell account
+
+Choose a preset scenario—such as **Adverse claims year**, **Rapid growth** or
+**Run-off**—or adjust individual underwriting, fee, reinsurance and capital
+parameters. Every change re-projects the deterministic base account, simulates
+thousands of correlated loss-ratio paths from a deterministic seeded generator,
+and compares seven risk-transfer structures on the exact same claims shocks.
+
+```{=html}
+<div id="cc-controls" class="cc-controls">
+  <div class="cc-topbar">
+    <label class="cc-field" for="cc-preset">Scenario preset
+      <select id="cc-preset">
+        <option value="baseline" selected>Baseline</option>
+        <option value="adverse">Adverse claims year</option>
+        <option value="rapid">Rapid growth</option>
+        <option value="runoff">Run-off</option>
+        <option value="custom">Custom</option>
+      </select>
+    </label>
+    <label class="cc-field" for="cc-dividendRule">Profit-share release rule
+      <select id="cc-dividendRule" data-param="dividendRule" data-type="text">
+        <option value="capital-test" selected>Solvency + buffer gate</option>
+        <option value="deficit-only">Positive equity &amp; zero deficit</option>
+        <option value="retain-all">Retain all profit in cell</option>
+      </select>
+    </label>
+    <label class="cc-field" for="cc-paths">Monte Carlo paths
+      <select id="cc-paths">
+        <option value="1000">1,000 paths</option>
+        <option value="2500">2,500 paths</option>
+        <option value="5000" selected>5,000 paths</option>
+        <option value="10000">10,000 paths</option>
+        <option value="20000">20,000 paths</option>
+      </select>
+    </label>
+    <label class="cc-field" for="cc-seed">Random seed (integer)
+      <input type="number" id="cc-seed" min="0" max="4294967295" step="1" value="20260101">
+    </label>
+  </div>
+
+  <div class="cc-groups">
+    <fieldset class="cc-fieldset">
+      <legend>Portfolio &amp; claims process</legend>
+      <div class="cc-grid">
+        <label class="cc-field" for="cc-years">
+          <span class="cc-label-row"><span>Projection horizon</span><output id="cc-years-out" for="cc-years">7 yrs</output></span>
+          <input type="range" id="cc-years" data-param="years" data-unit=" yrs" min="5" max="10" step="1" value="7">
+        </label>
+        <label class="cc-field" for="cc-initialPremium">Year-1 GWP (R millions)
+          <input type="number" id="cc-initialPremium" data-param="initialPremium" data-factor="1000000" min="1" max="5000" step="1" value="50">
+        </label>
+        <label class="cc-field" for="cc-premiumGrowth">
+          <span class="cc-label-row"><span>Annual GWP growth</span><output id="cc-premiumGrowth-out" for="cc-premiumGrowth">8%</output></span>
+          <input type="range" id="cc-premiumGrowth" data-param="premiumGrowth" data-factor="0.01" data-unit="%" min="-50" max="50" step="1" value="8">
+        </label>
+        <label class="cc-field" for="cc-expectedLossRatio">
+          <span class="cc-label-row"><span>Expected gross loss ratio</span><output id="cc-expectedLossRatio-out" for="cc-expectedLossRatio">55%</output></span>
+          <input type="range" id="cc-expectedLossRatio" data-param="expectedLossRatio" data-factor="0.01" data-unit="%" min="20" max="110" step="1" value="55">
+        </label>
+        <label class="cc-field" for="cc-lossRatioVolatility">
+          <span class="cc-label-row"><span>Loss-ratio volatility (CV)</span><output id="cc-lossRatioVolatility-out" for="cc-lossRatioVolatility">15%</output></span>
+          <input type="range" id="cc-lossRatioVolatility" data-param="lossRatioVolatility" data-factor="0.01" data-unit="%" min="0" max="60" step="1" value="15">
+        </label>
+        <label class="cc-field" for="cc-yearCorrelation">
+          <span class="cc-label-row"><span>Year-to-year AR(1) persistence</span><output id="cc-yearCorrelation-out" for="cc-yearCorrelation">30%</output></span>
+          <input type="range" id="cc-yearCorrelation" data-param="yearCorrelation" data-factor="0.01" data-unit="%" min="0" max="80" step="5" value="30">
+        </label>
+        <label class="cc-field" for="cc-adverseYear">Adverse shock year
+          <select id="cc-adverseYear" data-param="adverseYear">
+            <option value="0" selected>None</option>
+            <option value="1">Year 1</option>
+            <option value="2">Year 2</option>
+            <option value="3">Year 3</option>
+            <option value="4">Year 4</option>
+            <option value="5">Year 5</option>
+            <option value="6">Year 6</option>
+            <option value="7">Year 7</option>
+            <option value="8">Year 8</option>
+            <option value="9">Year 9</option>
+            <option value="10">Year 10</option>
+          </select>
+        </label>
+        <label class="cc-field" for="cc-adverseMultiplier">
+          <span class="cc-label-row"><span>Shock-year loss multiplier</span><output id="cc-adverseMultiplier-out" for="cc-adverseMultiplier">1.5×</output></span>
+          <input type="range" id="cc-adverseMultiplier" data-param="adverseMultiplier" data-unit="×" min="1" max="3" step="0.1" value="1.5">
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="cc-fieldset">
+      <legend>Commercial fees &amp; cell expenses</legend>
+      <div class="cc-grid">
+        <label class="cc-field" for="cc-commissionRate">
+          <span class="cc-label-row"><span>Commission / binder (% GWP)</span><output id="cc-commissionRate-out" for="cc-commissionRate">25%</output></span>
+          <input type="range" id="cc-commissionRate" data-param="commissionRate" data-factor="0.01" data-unit="%" min="0" max="50" step="1" value="25">
+        </label>
+        <label class="cc-field" for="cc-frontingFeeRate">
+          <span class="cc-label-row"><span>Insurer fronting fee (% GWP)</span><output id="cc-frontingFeeRate-out" for="cc-frontingFeeRate">5%</output></span>
+          <input type="range" id="cc-frontingFeeRate" data-param="frontingFeeRate" data-factor="0.01" data-unit="%" min="0" max="15" step="0.5" value="5">
+        </label>
+        <label class="cc-field" for="cc-fixedAdminFee">
+          <span class="cc-label-row"><span>Fixed annual admin fee (R)</span><output id="cc-fixedAdminFee-out" for="cc-fixedAdminFee">0.5m</output></span>
+          <input type="range" id="cc-fixedAdminFee" data-param="fixedAdminFee" data-factor="1000000" data-unit="m" min="0" max="5" step="0.1" value="0.5">
+        </label>
+        <label class="cc-field" for="cc-expenseRate">
+          <span class="cc-label-row"><span>Cell operating expenses (% GWP)</span><output id="cc-expenseRate-out" for="cc-expenseRate">4%</output></span>
+          <input type="range" id="cc-expenseRate" data-param="expenseRate" data-factor="0.01" data-unit="%" min="0" max="20" step="0.5" value="4">
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="cc-fieldset">
+      <legend>Reinsurance programme</legend>
+      <div class="cc-grid">
+        <label class="cc-field" for="cc-quotaShare">
+          <span class="cc-label-row"><span>Quota-share cession</span><output id="cc-quotaShare-out" for="cc-quotaShare">20%</output></span>
+          <input type="range" id="cc-quotaShare" data-param="quotaShare" data-factor="0.01" data-unit="%" min="0" max="100" step="5" value="20">
+        </label>
+        <label class="cc-field" for="cc-cedingCommissionRate">
+          <span class="cc-label-row"><span>Ceding commission (% ceded)</span><output id="cc-cedingCommissionRate-out" for="cc-cedingCommissionRate">35%</output></span>
+          <input type="range" id="cc-cedingCommissionRate" data-param="cedingCommissionRate" data-factor="0.01" data-unit="%" min="0" max="60" step="1" value="35">
+        </label>
+        <label class="cc-check" for="cc-stopLoss">
+          <input type="checkbox" id="cc-stopLoss" data-param="stopLoss">
+          <span>Aggregate stop-loss on retained book</span>
+        </label>
+        <label class="cc-field" for="cc-stopLossRateOnLine">
+          <span class="cc-label-row"><span>Stop-loss rate on line</span><output id="cc-stopLossRateOnLine-out" for="cc-stopLossRateOnLine">1.5%</output></span>
+          <input type="range" id="cc-stopLossRateOnLine" data-param="stopLossRateOnLine" data-factor="0.01" data-unit="%" min="0" max="15" step="0.5" value="1.5">
+        </label>
+        <label class="cc-field" for="cc-stopLossAttach">
+          <span class="cc-label-row"><span>Stop-loss attachment LR</span><output id="cc-stopLossAttach-out" for="cc-stopLossAttach">85%</output></span>
+          <input type="range" id="cc-stopLossAttach" data-param="stopLossAttach" data-factor="0.01" data-unit="%" min="40" max="150" step="5" value="85">
+        </label>
+        <label class="cc-field" for="cc-stopLossExhaust">
+          <span class="cc-label-row"><span>Stop-loss exhaustion LR</span><output id="cc-stopLossExhaust-out" for="cc-stopLossExhaust">125%</output></span>
+          <input type="range" id="cc-stopLossExhaust" data-param="stopLossExhaust" data-factor="0.01" data-unit="%" min="60" max="250" step="5" value="125">
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="cc-fieldset">
+      <legend>Capital, solvency buffer &amp; deficit clause</legend>
+      <div class="cc-grid">
+        <label class="cc-field" for="cc-openingCapital">Opening seed capital (R millions)
+          <input type="number" id="cc-openingCapital" data-param="openingCapital" data-factor="1000000" min="0" max="5000" step="0.5" value="6">
+        </label>
+        <label class="cc-field" for="cc-capitalBuffer">
+          <span class="cc-label-row"><span>Management solvency buffer</span><output id="cc-capitalBuffer-out" for="cc-capitalBuffer">30%</output></span>
+          <input type="range" id="cc-capitalBuffer" data-param="capitalBuffer" data-factor="0.01" data-unit="%" min="0" max="100" step="5" value="30">
+        </label>
+        <label class="cc-field" for="cc-profitShareRate">
+          <span class="cc-label-row"><span>Owner profit-share rate</span><output id="cc-profitShareRate-out" for="cc-profitShareRate">80%</output></span>
+          <input type="range" id="cc-profitShareRate" data-param="profitShareRate" data-factor="0.01" data-unit="%" min="0" max="100" step="5" value="80">
+        </label>
+        <label class="cc-field" for="cc-investmentYield">
+          <span class="cc-label-row"><span>Yield on opening cell assets</span><output id="cc-investmentYield-out" for="cc-investmentYield">6.5%</output></span>
+          <input type="range" id="cc-investmentYield" data-param="investmentYield" data-factor="0.01" data-unit="%" min="0" max="15" step="0.5" value="6.5">
+        </label>
+        <label class="cc-check" for="cc-deficitCarryForward">
+          <input type="checkbox" id="cc-deficitCarryForward" data-param="deficitCarryForward" checked>
+          <span>Deficit carry-forward recovery clause</span>
+        </label>
+      </div>
+    </fieldset>
+  </div>
+
+  <details class="cc-advanced">
+    <summary>Advanced capital factor weights, reserving &amp; host-insurer economic hurdles</summary>
+    <div class="cc-advanced-grid">
+      <label class="cc-field" for="cc-reserveRatio">
+        <span class="cc-label-row"><span>Net claims reserve (% net claims)</span><output id="cc-reserveRatio-out" for="cc-reserveRatio">25%</output></span>
+        <input type="range" id="cc-reserveRatio" data-param="reserveRatio" data-factor="0.01" data-unit="%" min="0" max="100" step="5" value="25">
+      </label>
+      <label class="cc-field" for="cc-premiumCapitalRate">
+        <span class="cc-label-row"><span>Premium-risk factor (% net prem.)</span><output id="cc-premiumCapitalRate-out" for="cc-premiumCapitalRate">15%</output></span>
+        <input type="range" id="cc-premiumCapitalRate" data-param="premiumCapitalRate" data-factor="0.01" data-unit="%" min="1" max="50" step="1" value="15">
+      </label>
+      <label class="cc-field" for="cc-reserveCapitalRate">
+        <span class="cc-label-row"><span>Reserve-risk factor (% reserves)</span><output id="cc-reserveCapitalRate-out" for="cc-reserveCapitalRate">10%</output></span>
+        <input type="range" id="cc-reserveCapitalRate" data-param="reserveCapitalRate" data-factor="0.01" data-unit="%" min="0" max="40" step="1" value="10">
+      </label>
+      <label class="cc-field" for="cc-creditCapitalRate">
+        <span class="cc-label-row"><span>RI credit-risk factor (% ceded)</span><output id="cc-creditCapitalRate-out" for="cc-creditCapitalRate">5%</output></span>
+        <input type="range" id="cc-creditCapitalRate" data-param="creditCapitalRate" data-factor="0.01" data-unit="%" min="0" max="25" step="1" value="5">
+      </label>
+      <label class="cc-field" for="cc-operationalCapitalRate">
+        <span class="cc-label-row"><span>Operational-risk factor (% GWP)</span><output id="cc-operationalCapitalRate-out" for="cc-operationalCapitalRate">2%</output></span>
+        <input type="range" id="cc-operationalCapitalRate" data-param="operationalCapitalRate" data-factor="0.01" data-unit="%" min="0.5" max="10" step="0.5" value="2">
+      </label>
+      <label class="cc-field" for="cc-insurerCostRate">
+        <span class="cc-label-row"><span>Host hosting cost (% GWP)</span><output id="cc-insurerCostRate-out" for="cc-insurerCostRate">1%</output></span>
+        <input type="range" id="cc-insurerCostRate" data-param="insurerCostRate" data-factor="0.01" data-unit="%" min="0" max="10" step="0.5" value="1">
+      </label>
+      <label class="cc-field" for="cc-insurerCapitalRate">
+        <span class="cc-label-row"><span>Host allocated capital (% GWP)</span><output id="cc-insurerCapitalRate-out" for="cc-insurerCapitalRate">4%</output></span>
+        <input type="range" id="cc-insurerCapitalRate" data-param="insurerCapitalRate" data-factor="0.01" data-unit="%" min="0" max="20" step="0.5" value="4">
+      </label>
+    </div>
+  </details>
+</div>
+
+<p id="cc-status" class="cc-status" role="status" aria-live="polite"></p>
+
+<p class="cc-subhead">Deterministic base case (expected loss ratios)</p>
+<div id="cc-metrics-base" class="cc-metrics" aria-label="Deterministic base-case summary"></div>
+
+<p class="cc-subhead">Stochastic risk &amp; profit-share profile (Monte Carlo simulation)</p>
+<div id="cc-metrics-mc" class="cc-metrics" aria-label="Monte Carlo simulation summary"></div>
+
+<div class="cc-plots">
+  <section class="cc-chart">
+    <h3>Annual premium-to-profit split</h3>
+    <p>Deterministic base case · allocation of gross written premium plus investment return</p>
+    <div id="cc-chart-waterfall" aria-label="Annual stacked bar chart decomposing gross written premium into commission, insurer fees, expenses, net reinsurance cost, net claims and underwriting result, alongside investment income"></div>
+    <ul id="cc-legend-waterfall" class="cc-legend"></ul>
+    <p>Black horizontal ticks mark gross written premium in each year; bars extending above the tick reflect investment income earned on opening cell assets, while negative underwriting results plot below zero.</p>
+  </section>
+
+  <section class="cc-chart">
+    <h3>Cell capital vs solvency &amp; buffer gate</h3>
+    <p>Deterministic year-end trajectory after profit-share distributions</p>
+    <div id="cc-chart-capital" aria-label="Line chart comparing year-end cell capital against required capital and target capital including the management buffer"></div>
+    <ul id="cc-legend-capital" class="cc-legend"></ul>
+    <p>Under the solvency-plus-buffer rule, preference-share dividends are locked up whenever pre-dividend cell equity sits below the dashed target capital line.</p>
+  </section>
+
+  <section class="cc-chart">
+    <h3>Simulated capital-ratio fan chart</h3>
+    <p>5th, 50th and 95th percentiles of year-end cell capital ÷ required capital</p>
+    <div id="cc-chart-fan" aria-label="Monte Carlo fan chart showing the 5th to 95th percentile band and median of the cell capital ratio across projection years"></div>
+    <ul id="cc-legend-fan" class="cc-legend"></ul>
+    <p>Paths dipping below the 100% dashed threshold represent a regulatory-proxy capital shortfall at year-end; paths hitting 0% required emergency host-insurer recapitalisation.</p>
+    <details class="cc-chart-details">
+      <summary>Inspect annual percentile &amp; shortfall table</summary>
+      <div class="cc-scroll" role="region" aria-label="Simulated capital ratio percentiles by year" tabindex="0">
+        <table class="cc-table cc-table-compact">
+          <caption>Simulated year-end cell capital ÷ required capital percentiles and annual shortfall probability.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Year</th>
+              <th scope="col">5th pct.</th>
+              <th scope="col">Median</th>
+              <th scope="col">95th pct.</th>
+              <th scope="col">Shortfall prob.</th>
+            </tr>
+          </thead>
+          <tbody id="cc-fan-body"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section class="cc-chart">
+    <h3>Cumulative profit-share distribution</h3>
+    <p>Whole-horizon dividends paid to the cell owner across simulated paths</p>
+    <div id="cc-chart-hist" aria-label="Histogram of cumulative profit-share dividends paid to the cell owner across simulated Monte Carlo paths"></div>
+    <ul id="cc-legend-hist" class="cc-legend"></ul>
+    <p>The first bar isolates paths paying zero profit share over the entire horizon due to persistent underwriting losses or capital-buffer lock-up.</p>
+    <details class="cc-chart-details">
+      <summary>Inspect histogram bin shares</summary>
+      <div class="cc-scroll" role="region" aria-label="Cumulative profit-share histogram table" tabindex="0">
+        <table class="cc-table cc-table-compact">
+          <caption>Distribution of cumulative profit share paid to the cell owner across simulated paths (ZAR).</caption>
+          <thead>
+            <tr>
+              <th scope="col">Cumulative profit-share band</th>
+              <th scope="col">Share of paths</th>
+            </tr>
+          </thead>
+          <tbody id="cc-hist-body"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</div>
+
+<h3>Deterministic annual underwriting &amp; profit schedule</h3>
+<div class="cc-scroll" role="region" aria-label="Deterministic annual underwriting and profit schedule" tabindex="0">
+  <table class="cc-table">
+    <caption>Synthetic base-case cell revenue account in ZAR millions (pre-tax). Net RI premium is ceded quota-share premium less ceding commission plus any stop-loss premium.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Period</th>
+        <th scope="col">GWP (R m)</th>
+        <th scope="col">Commission (R m)</th>
+        <th scope="col">Insurer fees (R m)</th>
+        <th scope="col">Net RI prem. (R m)</th>
+        <th scope="col">Gross claims (R m)</th>
+        <th scope="col">RI recoveries (R m)</th>
+        <th scope="col">Inv. income (R m)</th>
+        <th scope="col">Expenses (R m)</th>
+        <th scope="col">Cell profit (R m)</th>
+      </tr>
+    </thead>
+    <tbody id="cc-waterfall-body"></tbody>
+  </table>
+</div>
+
+<h3>Deterministic capital roll-forward, dividend gate &amp; capital release</h3>
+<div class="cc-scroll" role="region" aria-label="Deterministic capital roll-forward and release schedule" tabindex="0">
+  <table class="cc-table">
+    <caption>Year-end cell equity, required and target capital, solvency ratio, dividends paid, host-insurer deficit funding and required capital released (ZAR millions, except capital ratio).</caption>
+    <thead>
+      <tr>
+        <th scope="col">Year</th>
+        <th scope="col">Cell capital (R m)</th>
+        <th scope="col">Required cap. (R m)</th>
+        <th scope="col">Target cap. (R m)</th>
+        <th scope="col">Capital ratio</th>
+        <th scope="col">Profit share (R m)</th>
+        <th scope="col">Host funding (R m)</th>
+        <th scope="col">Deficit bal. (R m)</th>
+        <th scope="col">Cap. released (R m)</th>
+      </tr>
+    </thead>
+    <tbody id="cc-capital-body"></tbody>
+  </table>
+</div>
+
+<h3>Reinsurance &amp; deficit-clause structure comparison</h3>
+<p id="cc-compare-status" class="cc-status" role="status" aria-live="polite"></p>
+<div class="cc-scroll" role="region" aria-label="Structure comparison across reinsurance and deficit carry-forward options" tabindex="0">
+  <table class="cc-table">
+    <caption>Common-random-number comparison across seven reinsurance and deficit-clause structures (synthetic ZAR). Retained shortfall is cumulative host-insurer funding still unrecovered at the end of the projection horizon; 95% TVaR averages the worst 5% of paths.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Structure</th>
+        <th scope="col">Mean profit share</th>
+        <th scope="col">5th pct. profit share</th>
+        <th scope="col">Shortfall prob.</th>
+        <th scope="col">Host funding prob.</th>
+        <th scope="col">Mean gross funding</th>
+        <th scope="col">Expected retained shortfall</th>
+        <th scope="col">95% TVaR shortfall</th>
+      </tr>
+    </thead>
+    <tbody id="cc-compare-body"></tbody>
+  </table>
+</div>
+
+<div class="cc-note">
+  <p><strong>Reading the risk-transfer trade-off:</strong> Compare <em>Mean gross funding</em> against <em>Expected retained shortfall</em> in the table above. A deficit carry-forward clause does not prevent the host insurer from having to recapitalise an exhausted cell mid-horizon, so gross funding barely changes—instead, it gives the host insurer first call on subsequent cell profits, cutting unrecovered terminal shortfall so long as the scheme stays in force and returns to profitability. Quota-share and aggregate stop-loss reinsurance act earlier by capping net claims before cell equity is wiped out, at the cost of ceding expected underwriting margin away from the cell owner's profit share.</p>
+</div>
+
+<div class="cc-buttonrow">
+  <button type="button" id="cc-download-csv" class="btn btn-primary">Download base-case schedule CSV</button>
+  <button type="button" id="cc-download-json" class="btn btn-outline-primary">Download full simulation &amp; comparison JSON</button>
+</div>
+<noscript class="cc-noscript">The interactive cell captive simulator requires JavaScript. The mathematical specification, baseline numerical walkthrough and test runner instructions remain readable below.</noscript>
+```
+
+## The mathematics of the cell account
+
+Let projection years be $t = 1, \dots, T$, with gross written premium
+compounding at rate $g$ from year-1 premium $G_1$:
+
+$$
+G_t = G_1 (1 + g)^{t-1}, \qquad \mu_t = \mu_0 \cdot m^{\mathbb{I}(t = t^*)},
+$$
+
+where $\mu_0$ is the baseline expected gross loss ratio and $m \ge 1$ is an
+optional stress multiplier applied in adverse year $t^*$ ($t^* = 0$ disables
+the deterministic stress).
+
+### Correlated mean-preserving lognormal loss ratios
+
+To capture multi-year underwriting cycles and persistent pricing errors without
+distorting the expected loss ratio, each Monte Carlo path draws independent
+standard normal innovations $\varepsilon_t \sim \mathcal{N}(0,1)$ via the
+Box–Muller transform from a seeded 32-bit `mulberry32` generator and constructs
+a stationary AR(1) latent shock $Z_t$ with persistence $\rho \in [0, 0.9]$:
+
+$$
+Z_1 = \varepsilon_1, \qquad Z_t = \rho Z_{t-1} + \sqrt{1 - \rho^2}\,\varepsilon_t \quad (t \ge 2),
+$$
+
+so that $\operatorname{Var}(Z_t) = 1$ and $\operatorname{Corr}(Z_t, Z_{t-1}) = \rho$
+in every projection year. Given target loss-ratio coefficient of variation
+$\nu \ge 0$, setting $\sigma^2 = \ln(1 + \nu^2)$ yields a mean-preserving
+lognormal gross loss ratio:
+
+$$
+L_t = \mu_t \exp\!\left(\sigma Z_t - \tfrac{1}{2}\sigma^2\right), \qquad C_t^{\text{gross}} = G_t L_t,
+$$
+
+satisfying $\mathbb{E}[L_t] = \mu_t$ and $\sqrt{\operatorname{Var}(L_t)} / \mathbb{E}[L_t] = \nu$
+analytically (when $\nu = 0$, $\sigma = 0$ and $L_t = \mu_t$ deterministically).
+
+### Reinsurance, revenue account and balance sheet
+
+Under a proportional quota-share cession $q \in [0, 1]$ with ceding commission
+rate $c_{\text{cede}}$, ceded premium is $P_t^{\text{QS}} = q G_t$, ceding
+commission is $K_t^{\text{QS}} = c_{\text{cede}} P_t^{\text{QS}}$, quota-share
+recoveries are $R_t^{\text{QS}} = q C_t^{\text{gross}}$, and retained claims
+$C_t^{\text{ret}} = (1 - q) C_t^{\text{gross}}$ sit against retained premium
+$G_t^{\text{ret}} = (1 - q) G_t$. An optional aggregate stop-loss layer
+($\mathbb{I}_{\text{SL}} \in \{0, 1\}$) protects retained claims between
+attachment ratio $a$ and exhaustion ratio $b$ ($b > a$) at rate-on-line
+$r_{\text{rol}}$:
+
+$$
+P_t^{\text{SL}} = \mathbb{I}_{\text{SL}}\, r_{\text{rol}} (b - a) G_t^{\text{ret}}, \qquad R_t^{\text{SL}} = \mathbb{I}_{\text{SL}} \min\!\Big(\max\!\big(C_t^{\text{ret}} - a G_t^{\text{ret}},\, 0\big),\, (b - a) G_t^{\text{ret}}\Big).
+$$
+
+Net reinsurance outgo is $P_t^{\text{RI}} = P_t^{\text{QS}} - K_t^{\text{QS}} + P_t^{\text{SL}}$
+and net incurred claims are $C_t^{\text{net}} = C_t^{\text{gross}} - R_t^{\text{QS}} - R_t^{\text{SL}}$.
+Deducting cell-owner commission/binder fees $K_t = c_{\text{comm}} G_t$,
+host-insurer fronting and administration fees $F_t = f_{\text{front}} G_t + F_{\text{fixed}}$,
+and cell operating expenses $X_t = e_{\text{exp}} G_t$, while crediting
+investment yield $y$ on opening cell assets $A_{t-1} = E_{t-1} + V_{t-1}$
+(where $E_0$ is seed capital and $V_0 = 0$), gives pre-tax cell profit:
+
+$$
+\Pi_t = \underbrace{G_t - K_t - F_t - X_t - P_t^{\text{RI}} - C_t^{\text{net}}}_{\text{Underwriting result } U_t} + y(E_{t-1} + V_{t-1}).
+$$
+
+### Deficit carry-forward, solvency buffer gate and capital release
+
+Let pre-funding cell equity be $\tilde{E}_t = E_{t-1} + \Pi_t$. Because cell
+equity cannot remain negative on a licensed insurer's balance sheet, any deficit
+below zero triggers an immediate host-insurer funding injection
+$M_t = \max(0, -\tilde{E}_t)$. When the deficit carry-forward clause is active
+($\mathbb{I}_{\text{DCF}} = 1$), the outstanding deficit balance $D_{t-1}$
+($D_0 = 0$) is recouped from positive profits before any profit share is tested:
+
+$$
+H_t = \mathbb{I}_{\text{DCF}} \min\!\big(\max(\Pi_t, 0),\, D_{t-1}\big), \qquad D_t = \mathbb{I}_{\text{DCF}}(D_{t-1} + M_t - H_t), \qquad E_t^{\text{pre}} = \tilde{E}_t + M_t - H_t.
+$$
+
+Closing net claims reserves are $V_t = \theta_{\text{res}} C_t^{\text{net}}$.
+Illustrative required capital $\operatorname{RC}_t$ and target capital
+$\operatorname{TC}_t$ (incorporating management buffer $\beta \ge 0$) follow an
+additive four-factor proxy across retained premium risk, reserve risk,
+reinsurance counterparty credit risk and gross operational risk:
+
+$$
+\operatorname{RC}_t = k_{\text{prem}} G_t^{\text{ret}} + k_{\text{res}} V_t + k_{\text{cred}} P_t^{\text{QS}} + k_{\text{op}} G_t, \qquad \operatorname{TC}_t = (1 + \beta)\operatorname{RC}_t.
+$$
+
+With owner profit-share rate $\alpha \in [0, 1]$, offered dividend
+$O_t = \alpha \max(\Pi_t - H_t, 0)$ is gated by the chosen dividend rule:
+
+$$
+\Delta_t = \mathbb{I}(D_t = 0) \cdot \begin{cases}
+\min\!\big(O_t,\, \max(0, E_t^{\text{pre}} - \operatorname{TC}_t)\big) & \text{if rule is } \texttt{capital-test}, \\
+\min\!\big(O_t,\, \max(0, E_t^{\text{pre}})\big) & \text{if rule is } \texttt{deficit-only}, \\
+0 & \text{if rule is } \texttt{retain-all}.
+\end{cases}
+$$
+
+Closing cell capital is $E_t = E_t^{\text{pre}} - \Delta_t$, closing cell
+assets are $A_t = E_t + V_t$, the year-end solvency ratio is
+$E_t / \operatorname{RC}_t$, and required capital released in year $t$ is
+$\max(0, \operatorname{RC}_{t-1} - \operatorname{RC}_t)$ with $\operatorname{RC}_0 = 0$.
+At horizon $T$, the host insurer's unrecovered retained shortfall is $D_T$ when
+$\mathbb{I}_{\text{DCF}} = 1$ and $\sum_{t=1}^T M_t$ when $\mathbb{I}_{\text{DCF}} = 0$.
+
+## Walkthrough of the baseline configuration
+
+Under the **Baseline** preset (`7 years`, `R50.0m` year-1 GWP growing at `8.0%`
+per year, `55%` expected gross loss ratio, `25%` commission/binder fee,
+`5% + R0.5m` fronting and admin fee, `4%` cell expenses, `20%` quota share with
+`35%` ceding commission, `6.5%` investment yield and `R6.0m` opening seed
+capital):
+
+- **Year-1 growth strain locks up the first dividend:** Year-1 GWP of `R50.00m`
+  pays `R12.50m` commission, `R3.00m` insurer fees, `R2.00m` cell expenses,
+  `R6.50m` net quota-share cost (`R10.00m` ceded less `R3.50m` ceding
+  commission) and `R22.00m` net claims (`R27.50m` gross less `R5.50m` recovery),
+  leaving a `R4.00m` underwriting profit plus `R0.39m` investment income on the
+  `R6.00m` seed capital (`R4.39m` cell profit). Pre-dividend equity reaches
+  `R10.39m` against required capital of `R8.05m` (`R6.00m` premium risk,
+  `R0.55m` reserve risk, `R0.50m` reinsurance credit risk, `R1.00m` operational
+  risk). Because target capital with the `30%` buffer is `R10.465m` (`R10.47m`),
+  the year-end capital ratio of `129.1%` falls `R0.075m` short of the `130%`
+  release gate—so **R0.00m** profit share is paid in Year 1.
+- **Years 2–7 deterministic release:** Once Year-1 retained earnings build the
+  capital base, dividends open at `R4.31m` in Year 2 and grow to `R6.61m` in
+  Year 7. Across the full 7-year horizon (`R446.14m` cumulative GWP), total cell
+  profit is `R44.90m`, cumulative profit share paid to the cell owner is
+  **R32.4m** (`R32.41m`, representing a **37.4%** return on cell capital-years
+  alongside `R111.54m` of commission income), and host-insurer net fee income
+  after `1%` hosting costs is **R21.3m** (`R21.35m`). Because the book expands
+  every year, required capital climbs from `R8.05m` to `R12.77m` (**R0.0m**
+  required capital released), while the `80%` profit-share cap leaves `R18.49m`
+  of closing cell equity (`144.8%` capital ratio; `R1.89m` surplus above target).
+  Switching to the **Run-off** preset (`−35%` annual premium decline) shrinks
+  required capital from `R8.05m` to `R0.61m`, releasing **R7.4m** (`R7.44m`) of
+  required capital.
+- **Stochastic tail and clause protection (5,000 paths, seed `20260101`):**
+  With `15%` loss-ratio volatility and `30%` year-to-year AR(1) persistence,
+  mean cumulative profit share is **R32.1m** (`R32.14m`, 5th–95th percentile
+  **R10.3m to R51.6m**), slightly below the `R32.4m` deterministic figure
+  because dividend gating is asymmetric (surplus years pay `80%`, whereas deficit
+  years must be earned back at `100%` before distributions resume). Cell capital
+  dips below `100%` of required capital at least once in **34.7%** of paths and
+  requires emergency host-insurer funding in **1.9%** of paths (`R0.06m` mean
+  gross funding). The deficit carry-forward clause recovers nearly two-thirds of
+  those injections from later profits, trimming expected unrecovered shortfall
+  to **R0.02m** (`95%` TVaR `R0.46m`) and supporting an illustrative host-insurer
+  return on allocated capital of **119.5%**. Under the **Adverse claims year**
+  preset (Year 3 shocked `1.6×` to an `88%` expected loss ratio at `25%` CV),
+  host funding frequency jumps to `51.3%` (`R7.26m` mean gross funding), and the
+  carry-forward clause reduces expected retained shortfall to `R2.29m` (`95%`
+  TVaR `R30.7m`).
+
+## Commercial structuring and governance in practice
+
+```{=html}
+<div class="cc-steps">
+  <article>
+    <h3>1. Separate distribution fee from underwriting upside</h3>
+    <p>Binder fees and commission pay out as a percentage of gross written premium even when claims deteriorate, whereas preference-share dividends are subordinated to claims, expenses and solvency buffers. Stress-testing both streams together prevents arrangements where high upfront commission starves the cell of loss-absorbing margin.</p>
+  </article>
+  <article>
+    <h3>2. Size seed capital to the growth plan</h3>
+    <p>Fast top-line expansion increases net retained premium and outstanding claims reserves immediately, raising target capital faster than early underwriting profit accumulates. Testing rapid-growth trajectories at inception clarifies whether the cell owner needs higher opening capital or quota-share ceding commission relief to avoid multi-year dividend lock-ups.</p>
+  </article>
+  <article>
+    <h3>3. Pair deficit clauses with tail reinsurance</h3>
+    <p>A deficit carry-forward clause is an accounting priority over future profits, not collateral. If an unhedged catastrophe creates a deep deficit, the cell owner may lose commercial incentive to renew business into the cell, leaving the host insurer with an unrecoverable shortfall. Quota-share and aggregate stop-loss protection cap single-year drawdowns so carry-forward recovery remains credible.</p>
+  </article>
+  <article>
+    <h3>4. Define run-off and capital release gates</h3>
+    <p>When a scheme closes to new business, required capital falls ahead of final claims settlement, creating excess cash inside the cell while reserve uncertainty persists. Shareholder agreements typically pair formulaic solvency ratios with actuarial IBNR sign-off before releasing seed and retained capital during run-off.</p>
+  </article>
+</div>
+```
+
+## Synthetic assumptions, scope and limitations
+
+This lab is an educational capital-structuring model built exclusively on
+**synthetic parameters in ZAR**. Keep four simplifications in mind when
+interpreting its outputs:
+
+1. **Not official Prudential Authority SAM capital:** Real South African cell
+   captive valuations under the Insurance Act 18 of 2017 and the Prudential
+   Standards (including GOI and FSI standards) compute Solvency Capital
+   Requirements across non-life underwriting, catastrophe, market, credit and
+   operational risk sub-modules aggregated via correlation matrices, with strict
+   ring-fencing rules so surplus in one third-party cell cannot offset deficits
+   in another cell or in the promoter cell. The four-factor linear formula used
+   here is a transparent pedagogical proxy.
+2. **Pre-tax, annual discrete-time accounting:** Corporate income tax (`27%`),
+   dividend withholding tax, VAT on fees, unearned premium reserves, multi-year
+   claims payment triangles and IBNR reserve development error are omitted so
+   that every rand in the revenue waterfall reconciles visibly in a single annual
+   table.
+3. **Persistence during deficit recovery:** The simulation assumes the affinity
+   programme continues writing its projected GWP volume after a deficit year. In
+   commercial practice, severe deficits can trigger cancellation or lapse spikes,
+   reducing the future profit stream available to repay a carry-forward balance.
+4. **Regulatory fee caps:** Real South African non-life commission and binder
+   fees are subject to statutory maximums and activity-based costing rules under
+   the Short-term Insurance Regulations and Policyholder Protection Rules; the
+   sliders allow wider ranges purely for sensitivity testing.
+
+The calculation engine (`assets/cell-captive/model.js`) has zero external
+dependencies and is verified by automated unit and reconciliation tests covering
+hand-calculated annual waterfalls, balance-sheet roll-forwards, stop-loss layer
+payouts, deficit carry-forward recovery, seeded Monte Carlo reproducibility and
+input validation:
+
+```bash
+node --test tests/cell-captive.test.mjs
+```
+
+[More projects](../index.qmd) · [Back to the portfolio](../../index.qmd)
+
+```{=html}
+<script src="../../assets/cell-captive/model.js"></script>
+<script src="../../assets/cell-captive/ui.js"></script>
+```

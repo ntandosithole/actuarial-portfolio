@@ -1,0 +1,475 @@
+---
+pagetitle: "SAM-style Capital Aggregation & Diversification Lab"
+description: "Aggregate synthetic stand-alone risk charges across two correlation levels, allocate diversified capital by Euler's rule, stress correlation matrices and test tail dependence with Gaussian and Student-t copulas."
+page-layout: full
+toc: false
+html-table-processing: none
+css: ../../assets/sam-capital/style.css
+---
+
+```{=html}
+<header class="sc-hero">
+  <p class="sc-kicker">Risk &amp; capital modelling · Synthetic illustrative data</p>
+  <h1>Aggregate capital. Interrogate diversification.</h1>
+  <p>Combine stand-alone one-year 99.5% risk charges across a two-level correlation hierarchy, attribute diversified capital back to sub-risks via Euler allocation, stress correlation matrices for crisis contagion and challenge the square-root formula with Gaussian and Student-t copula simulations.</p>
+  <div class="sc-facts">
+    <div><strong>4 modules · 15 sub-risks</strong><span>Two-level variance–covariance hierarchy</span></div>
+    <div><strong>99.5% 1-year VaR</strong><span>Synthetic R million (ZAR) balance sheet</span></div>
+    <div><strong>Gaussian &amp; t copulas</strong><span>Seeded Monte Carlo tail-dependence check</span></div>
+  </div>
+</header>
+```
+
+## SAM-style Capital Aggregation & Diversification Lab
+
+Standard-formula solvency frameworks — including South Africa's **Solvency
+Assessment and Management (SAM)** regime and Solvency II — measure each risk on
+a stand-alone one-year 99.5% Value-at-Risk basis and then aggregate those
+charges with correlation matrices. Diversification is typically the single
+largest credit on an insurer's capital sheet, yet it rests on strong
+assumptions: linear correlations that remain valid in a 1-in-200-year event,
+positive semi-definite matrices, and elliptically behaved aggregate losses.
+
+This interactive lab builds a transparent, dependency-free capital aggregation
+and ORSA stress-testing workbench around a **fictitious composite insurer**
+reporting in **South African rand (R million)**. Every parameter can be edited
+live in the browser to see how capital requirements, marginal risk allocations
+and solvency cover respond.
+
+```{=html}
+<div class="sc-disclaimer" role="note">
+  <strong>Synthetic &amp; illustrative inputs only.</strong> All stand-alone capital charges, within-module and between-module correlation matrices, operational risk add-ons, loss-absorbing capacity rates and own-funds figures on this page are synthetic educational parameters for a fictitious insurer. None of these numbers is an official Prudential Authority (SARB) or FSCA SAM (FSI) regulatory calibration, market benchmark or company figure.
+</div>
+```
+
+## Configure capital, own funds and correlation stress
+
+Adjust balance-sheet settings, apply a correlation stress across one or both
+levels of the hierarchy, or expand the editors below to modify individual
+stand-alone sub-risk charges and correlation entries.
+
+```{=html}
+<div class="sc-controls" aria-label="Balance-sheet and correlation stress controls">
+  <label for="sc-op">Operational add-on (R m)<input id="sc-op" type="number" min="0" step="10" inputmode="decimal"></label>
+  <label for="sc-lac">Loss-absorbing capacity (%)<input id="sc-lac" type="number" min="0" max="100" step="1" inputmode="decimal"></label>
+  <label for="sc-own">Eligible own funds (R m)<input id="sc-own" type="number" min="0" step="50" inputmode="decimal"></label>
+  <label for="sc-buffer">Management buffer (%)<input id="sc-buffer" type="number" min="0" max="200" step="5" inputmode="decimal"></label>
+  <label for="sc-stress-mode">Correlation stress mode<select id="sc-stress-mode"><option value="none">None (base correlations)</option><option value="scalar">Scale off-diagonals (× factor)</option><option value="uniform">Uniform correlation (all ρ)</option></select></label>
+  <label for="sc-stress-factor">Correlation scalar (×)<input id="sc-stress-factor" type="number" min="0" max="5" step="0.1" inputmode="decimal"></label>
+  <label for="sc-stress-rho">Uniform stress ρ<input id="sc-stress-rho" type="number" min="-1" max="1" step="0.05" inputmode="decimal"></label>
+  <label for="sc-stress-scope">Stress scope<select id="sc-stress-scope"><option value="both">Within &amp; between modules</option><option value="modules">Between modules only</option></select></label>
+</div>
+
+<details class="sc-details" open>
+  <summary>Edit stand-alone 99.5% sub-risk charges (R million, synthetic)</summary>
+  <div id="sc-charges" class="sc-charges-grid"></div>
+</details>
+
+<details class="sc-details">
+  <summary>Edit base correlation matrices (between modules and within each module)</summary>
+  <p style="font-size:.83rem;color:#4f6371;margin:.2rem 0 .75rem">Edit upper-triangle entries in [−1, 1]; the lower triangle mirrors automatically. If an isolated edit makes a matrix non-positive-semi-definite, click <strong>Repair invalid correlation matrices</strong> below to shrink it minimally towards the identity matrix.</p>
+  <div id="sc-corr-editor"></div>
+</details>
+
+<div class="sc-buttonrow">
+  <button type="button" id="sc-reset" class="btn btn-outline-primary">Reset synthetic defaults</button>
+  <button type="button" id="sc-repair" class="btn btn-outline-secondary">Repair invalid correlation matrices</button>
+</div>
+
+<p id="sc-status" class="sc-status" role="status" aria-live="polite"></p>
+
+<div id="sc-outputs">
+  <div id="sc-metrics" class="sc-metrics" aria-label="Headline capital and solvency summary"></div>
+
+  <section class="sc-chart">
+    <h3>Solvency cover position &amp; management buffer</h3>
+    <p>Illustrative capital-appetite bands · red below 100% SCR · amber inside the management buffer · green at or above target</p>
+    <div id="sc-gauge" data-title="Solvency cover ratio against SCR and management buffer"></div>
+  </section>
+
+  <section class="sc-chart">
+    <h3>Capital aggregation waterfall</h3>
+    <p>From the undiversified sum of stand-alone sub-risk charges to Basic SCR (BSCR) and final SCR (R million, synthetic)</p>
+    <div id="sc-waterfall" data-title="Capital aggregation waterfall from stand-alone charges to SCR"></div>
+    <ul class="sc-legend">
+      <li><i style="background:#0d2742"></i>Subtotals (Sum, BSCR, SCR)</li>
+      <li><i style="background:#167f78"></i>Reductions (within/between diversification, LAC)</li>
+      <li><i style="background:#a8752a"></i>Undiversified operational add-on</li>
+    </ul>
+  </section>
+
+  <div class="sc-plots">
+    <section class="sc-chart">
+      <div class="sc-chart-head">
+        <h3>Stand-alone vs Euler diversified capital</h3>
+        <label class="sc-inline-control" for="sc-bar-level">Level<select id="sc-bar-level"><option value="modules">Risk modules</option><option value="risks">All sub-risks</option></select></label>
+      </div>
+      <p>Euler contributions allocate BSCR additively so individual bars sum exactly to BSCR</p>
+      <div id="sc-bars" data-title="Stand-alone vs Euler diversified capital contributions"></div>
+      <ul class="sc-legend">
+        <li><i style="background:#b9c9d4"></i>Stand-alone 99.5% charge</li>
+        <li><i style="background:#167f78"></i>Diversified contribution (plus operational add-on)</li>
+      </ul>
+    </section>
+
+    <section class="sc-chart">
+      <div class="sc-chart-head">
+        <h3>Effective correlation matrix</h3>
+        <label class="sc-inline-control" for="sc-heat-scope">Matrix<select id="sc-heat-scope"></select></label>
+      </div>
+      <p>Reflects any active correlation stress and automatic PSD shrinkage repair</p>
+      <div id="sc-heatmap" data-title="Effective correlation matrix heatmap"></div>
+      <details class="sc-details" style="margin:.75rem 0 0">
+        <summary>View effective correlation matrix as an accessible table</summary>
+        <div class="sc-scroll" role="region" tabindex="0" aria-label="Effective correlation matrix table">
+          <table id="sc-heat-table" class="sc-table"><thead><tr><th scope="col">Risk</th></tr></thead><tbody></tbody></table>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <h3>Module aggregation &amp; SCR reconciliation</h3>
+  <div class="sc-scroll" role="region" aria-label="Module aggregation and SCR reconciliation table" tabindex="0">
+    <table class="sc-table">
+      <caption>Two-level aggregation summary in R million (synthetic). Module Euler contributions sum exactly to BSCR before the operational add-on and loss-absorbing capacity adjustment.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Risk module / component</th>
+          <th scope="col">Sum of sub-risks</th>
+          <th scope="col">Module SCR</th>
+          <th scope="col">Within-module div.</th>
+          <th scope="col">Euler contribution</th>
+          <th scope="col">Share of BSCR</th>
+        </tr>
+      </thead>
+      <tbody id="sc-module-rows"></tbody>
+    </table>
+  </div>
+
+  <details class="sc-details" open>
+    <summary>Sub-risk Euler allocations &amp; marginal capital sensitivities (15 sub-risks)</summary>
+    <div class="sc-scroll" role="region" aria-label="Sub-risk Euler capital allocation table" tabindex="0">
+      <table class="sc-table">
+        <caption>Two-level chain-rule Euler allocation to BSCR (synthetic, R million). Marginal sensitivity ∂BSCR/∂Sᵢ gives the R million change in BSCR per R1 m increase in a sub-risk's stand-alone charge.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Module · Sub-risk</th>
+            <th scope="col">Stand-alone charge</th>
+            <th scope="col">Euler BSCR contribution</th>
+            <th scope="col">Retained %</th>
+            <th scope="col">Marginal ∂BSCR / ∂Sᵢ</th>
+          </tr>
+        </thead>
+        <tbody id="sc-risk-rows"></tbody>
+      </table>
+    </div>
+  </details>
+
+  <h3>Diversification erosion under correlation contagion</h3>
+  <div class="sc-scroll" role="region" aria-label="Diversification erosion stress table" tabindex="0">
+    <table class="sc-table">
+      <caption>Sensitivity of BSCR, SCR, total diversification credit and solvency cover when correlations tighten toward comonotonicity (ρ = 1), holding stand-alone charges and own funds fixed (synthetic).</caption>
+      <thead>
+        <tr>
+          <th scope="col">Correlation scenario</th>
+          <th scope="col">BSCR</th>
+          <th scope="col">SCR</th>
+          <th scope="col">Diversification credit</th>
+          <th scope="col">Diversification %</th>
+          <th scope="col">Solvency cover</th>
+        </tr>
+      </thead>
+      <tbody id="sc-erosion-rows"></tbody>
+    </table>
+  </div>
+</div>
+```
+
+## Challenge the square-root formula: Gaussian vs Student-*t* copulas
+
+The variance–covariance formula sees pairwise linear correlations $\rho_{ij}$
+and nothing else. Run a seeded, common-random-numbers Monte Carlo experiment to
+compare the closed-form square-root charge against simulated 99.5% aggregate
+Value-at-Risk under a **Gaussian copula** (zero tail dependence) and a
+**Student-$t$ copula** (positive tail dependence with the exact same linear
+correlation matrix and calibrated 99.5% stand-alone marginals).
+
+```{=html}
+<div class="sc-controls" aria-label="Monte Carlo copula simulation controls">
+  <label for="sc-sim-scope">Simulation scope<select id="sc-sim-scope"></select></label>
+  <label for="sc-sim-count">Scenarios (N)<input id="sc-sim-count" type="number" min="1000" max="1000000" step="5000" inputmode="numeric"></label>
+  <label for="sc-sim-seed">PRNG seed<input id="sc-sim-seed" type="number" min="0" max="4294967295" step="1" inputmode="numeric"></label>
+  <label for="sc-sim-marginal">Marginal distribution<select id="sc-sim-marginal"><option value="normal">Normal (calibrated to 99.5%)</option><option value="lognormal">Shifted lognormal (skewed, mean 0)</option></select></label>
+  <label for="sc-sim-sigma">Lognormal σ<input id="sc-sim-sigma" type="number" min="0.05" max="2" step="0.05" inputmode="decimal"></label>
+  <label for="sc-sim-nu">Student-t degrees of freedom (ν)<input id="sc-sim-nu" type="number" min="1" max="50" step="0.5" inputmode="decimal"></label>
+</div>
+
+<div class="sc-buttonrow">
+  <button type="button" id="sc-run" class="btn btn-primary">Run simulation</button>
+  <button type="button" id="sc-cancel" class="btn btn-outline-secondary" hidden>Cancel</button>
+  <progress id="sc-progress" max="1" value="0" hidden>0%</progress>
+</div>
+
+<p id="sc-sim-status" class="sc-status" role="status" aria-live="polite"></p>
+<p id="sc-sim-stale" class="sc-stale-msg" role="status" aria-live="polite"></p>
+
+<div id="sc-sim-results">
+  <section class="sc-chart">
+    <h3>Simulated aggregate loss density &amp; 99.5% VaR markers</h3>
+    <p>Common random numbers across Gaussian and Student-t copulas · truncated at the 0.1st and 99.95th percentiles for display</p>
+    <div id="sc-histogram" data-title="Simulated aggregate loss distribution under Gaussian and Student-t copulas"></div>
+    <ul class="sc-legend">
+      <li><i style="background:rgba(66,91,121,0.45)"></i>Gaussian copula density</li>
+      <li><i style="background:#b14a53;height:.18rem"></i>Student-t copula outline</li>
+      <li><i style="background:#167f78;height:.18rem"></i>Formula 99.5% VaR (solid)</li>
+      <li><i style="background:#425b79;height:.18rem"></i>Gaussian 99.5% VaR (dashed)</li>
+      <li><i style="background:#b14a53;height:.18rem"></i>Student-t 99.5% VaR (dotted)</li>
+    </ul>
+  </section>
+
+  <div class="sc-note"><p id="sc-sim-note"></p></div>
+
+  <h3>Formula vs copula 99.5% VaR comparison</h3>
+  <div class="sc-scroll" role="region" aria-label="Copula VaR comparison table" tabindex="0">
+    <table class="sc-table">
+      <caption>Order-statistic 99.5% Value-at-Risk and asymptotic quantile standard errors from the seeded Monte Carlo sample (R million, synthetic).</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aggregation method</th>
+          <th scope="col">99.5% VaR</th>
+          <th scope="col">Gap vs formula</th>
+          <th scope="col">MC std. error</th>
+          <th scope="col">95% confidence interval</th>
+          <th scope="col">Gap (SE units)</th>
+        </tr>
+      </thead>
+      <tbody id="sc-sim-rows"></tbody>
+    </table>
+  </div>
+
+  <details class="sc-details">
+    <summary>Pairwise upper-tail dependence coefficients (λᵤ) for the simulated scope</summary>
+    <div class="sc-scroll" role="region" aria-label="Pairwise tail dependence table" tabindex="0">
+      <table class="sc-table">
+        <caption>Asymptotic upper-tail dependence λᵤ = lim P(U₂ &gt; u | U₁ &gt; u) as u → 1⁻ for each pair of risks under the selected Student-t degrees of freedom ν versus the Gaussian copula.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Risk pair</th>
+            <th scope="col">Linear correlation ρ</th>
+            <th scope="col">Student-t tail dependence λᵤ</th>
+            <th scope="col">Gaussian tail dependence λᵤ</th>
+          </tr>
+        </thead>
+        <tbody id="sc-tail-rows"></tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<div class="sc-buttonrow">
+  <button type="button" id="sc-download-csv" class="btn btn-primary">Download capital contributions CSV</button>
+  <button type="button" id="sc-download-json" class="btn btn-outline-primary">Download aggregation &amp; simulation JSON</button>
+</div>
+<noscript>The interactive lab requires JavaScript. The baseline synthetic figures, mathematical formulation and caveats are set out in full below.</noscript>
+```
+
+## The actuarial mathematics behind the lab
+
+### 1. Two-level variance–covariance aggregation
+
+Let module $m \in \{1, \dots, M\}$ contain stand-alone sub-risk capital charges
+$\mathbf{s}_m = (S_{m,1}, \dots, S_{m,K_m})^\top \ge \mathbf{0}$ and symmetric
+within-module correlation matrix $\mathbf{R}_m$. Each module charge $S_m$ and
+the resulting Basic Solvency Capital Requirement ($\text{BSCR}$) are aggregated
+by nested quadratic forms:
+
+$$
+S_m = \sqrt{\sum_{r=1}^{K_m}\sum_{s=1}^{K_m} R^{(m)}_{rs}\, S_{m,r}\, S_{m,s}} = \sqrt{\mathbf{s}_m^\top \mathbf{R}_m \mathbf{s}_m}, \qquad
+\text{BSCR} = \sqrt{\sum_{i=1}^{M}\sum_{j=1}^{M} \rho_{ij}\, S_i\, S_j} = \sqrt{\mathbf{S}^\top \boldsymbol{\rho}\, \mathbf{S}}.
+$$
+
+Adding the undiversified operational risk charge $S_{\text{op}}$ and applying a
+simplified proportional loss-absorbing capacity rate $\gamma_{\text{LAC}} \in [0, 1]$
+gives total required capital:
+
+$$
+\text{SCR} = (1 - \gamma_{\text{LAC}})\bigl(\text{BSCR} + S_{\text{op}}\bigr).
+$$
+
+Whenever $\mathbf{R}_m$ and $\boldsymbol{\rho}$ are valid correlation matrices,
+subadditivity holds at both levels: $\text{BSCR} \le \sum_m S_m \le \sum_{m,r} S_{m,r}$,
+splitting total diversification credit cleanly into **within-module**
+($\sum_{m,r} S_{m,r} - \sum_m S_m$) and **between-module**
+($\sum_m S_m - \text{BSCR}$) components.
+
+### 2. Euler marginal capital allocation
+
+Because $\text{BSCR}(\mathbf{S}) = \sqrt{\mathbf{S}^\top \boldsymbol{\rho}\, \mathbf{S}}$
+is positive homogeneous of degree one — scaling every charge by $k > 0$ scales
+$\text{BSCR}$ by $k$ — Euler's homogeneous function theorem decomposes
+diversified capital without arbitrary residual adjustments:
+
+$$
+C_i = S_i \frac{\partial \text{BSCR}}{\partial S_i} = \frac{S_i (\boldsymbol{\rho}\mathbf{S})_i}{\text{BSCR}}, \qquad \sum_{i=1}^{M} C_i = \text{BSCR}.
+$$
+
+Applying the chain rule through the two-level hierarchy yields exact sub-risk
+contributions $C_{m,r}$ that reconcile simultaneously to their parent module's
+allocated capital and to $\text{BSCR}$:
+
+$$
+\frac{\partial \text{BSCR}}{\partial S_{m,r}} = \frac{\partial \text{BSCR}}{\partial S_m}\cdot\frac{\partial S_m}{\partial S_{m,r}} = \frac{(\boldsymbol{\rho}\mathbf{S})_m}{\text{BSCR}}\cdot\frac{(\mathbf{R}_m\mathbf{s}_m)_r}{S_m}, \qquad
+C_{m,r} = S_{m,r}\frac{\partial \text{BSCR}}{\partial S_{m,r}} = C_m \frac{C^{(m)}_{m,r}}{S_m}.
+$$
+
+Euler allocation rewards natural hedges: a sub-risk that has low or negative
+correlation with the dominant balance-sheet exposures carries a small marginal
+derivative $\partial \text{BSCR}/\partial S_{m,r}$ and retains a smaller share
+of its stand-alone charge.
+
+### 3. Positive semi-definiteness and shrinkage repair
+
+A candidate matrix $\boldsymbol{\rho}$ is a valid correlation matrix if and only
+if it is symmetric, has unit diagonal ($\rho_{ii} = 1$), entries in $[-1, 1]$,
+and is **positive semi-definite (PSD)** ($\mathbf{x}^\top \boldsymbol{\rho}\, \mathbf{x} \ge 0$
+for all $\mathbf{x} \in \mathbb{R}^M$). Editing an off-diagonal correlation in
+isolation — or multiplying off-diagonals by a stress scalar and clamping at
+$\pm 1$ — can violate transitivity (for instance, A strongly positively
+correlated with B and C while B and C are strongly negatively correlated),
+producing a negative pivot during Cholesky factorisation.
+
+When a matrix fails the PSD test, the lab repairs it via convex shrinkage
+towards the $M \times M$ identity matrix $\mathbf{I}$:
+
+$$
+\boldsymbol{\rho}'(\lambda) = (1 - \lambda)\boldsymbol{\rho} + \lambda \mathbf{I}, \qquad \lambda \in [0, 1].
+$$
+
+If $\boldsymbol{\rho}$ has minimum eigenvalue $\mu_{\min} < 0$, the eigenvalues
+of $\boldsymbol{\rho}'(\lambda)$ are $(1 - \lambda)\mu_k + \lambda$, so the
+smallest shrinkage weight restoring positive semi-definiteness is
+$\lambda^\star = -\mu_{\min}/(1 - \mu_{\min})$, located here to numerical
+precision by bisection on the Cholesky check.
+
+### 4. Copula tail dependence vs the square-root formula
+
+Suppose each risk loss $X_i$ has mean zero and calibrated 99.5% Value-at-Risk
+$\operatorname{VaR}_p(X_i) = S_i$ at $p = 0.995$ ($z_p = \Phi^{-1}(0.995) \approx 2.5758$).
+If $X_i = (S_i / z_p) Y_i$ with $\mathbf{Y} \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\rho})$,
+then $\sum_i X_i \sim \mathcal{N}(0, \mathbf{S}^\top \boldsymbol{\rho}\, \mathbf{S} / z_p^2)$
+and $\operatorname{VaR}_p(\sum_i X_i) = \sqrt{\mathbf{S}^\top \boldsymbol{\rho}\, \mathbf{S}}$
+**holds exactly**. Two real-world features break that equivalence:
+
+1. **Upper-tail dependence ($\lambda_U > 0$).** Under a bivariate Gaussian
+   copula with $|\rho| < 1$, extreme co-movements vanish asymptotically in the
+   far tail ($\lambda_U = 0$). Under a Student-$t$ copula with $\nu$ degrees of
+   freedom — simulated by dividing correlated normals $Y_i = (\mathbf{L}\boldsymbol{\varepsilon})_i$
+   by a shared radial shock $\sqrt{W/\nu}$ ($W \sim \chi^2_\nu$) and mapping
+   $Z_i = \Phi^{-1}(F_\nu(T_i))$ back to preserve the exact marginal distribution
+   of every risk — joint extremes occur with asymptotic probability
+   $$
+   \lambda_U = \lim_{u \to 1^-} \Pr(U_2 > u \mid U_1 > u) = 2\,F_{\nu + 1}\!\left(-\sqrt{\frac{(\nu + 1)(1 - \rho)}{1 + \rho}}\right) > 0,
+   $$
+   inflating aggregate 99.5% VaR without changing any pairwise linear correlation
+   or any stand-alone 99.5% risk charge.
+2. **Marginal skewness.** Even under a Gaussian copula, skewed marginal loss
+   distributions — modelled here via shifted mean-zero lognormals
+   $X_i = k_i(\exp(\sigma Z_i - \sigma^2/2) - 1)$ calibrated so
+   $\operatorname{VaR}_{0.995}(X_i) = S_i$ — are not closed under addition, so
+   aggregate 99.5% VaR diverges from the normal-calibrated square-root rule.
+
+## Walkthrough of the default synthetic baseline
+
+Under the default synthetic configuration (no correlation stress, $\gamma_{\text{LAC}} = 0\%$,
+operational add-on **R350 m**), the **15 stand-alone sub-risk charges sum to
+R7,120 m**: Market risk **R3,350 m**, Life underwriting **R2,200 m**, Non-life
+underwriting **R1,200 m** and Counterparty default **R370 m**.
+
+- **Two-level diversification:** Within-module aggregation reduces the four
+  modules to **R2,591 m** (`2,590.66`), **R1,310 m** (`1,310.06`), **R980 m**
+  (`979.80`) and **R303 m** (`303.15`), saving **R1,936 m** (`1,936.34`) of
+  within-module diversification. Aggregating those four module SCRs
+  (**R5,184 m** combined) across the between-module matrix removes a further
+  **R1,532 m** (`1,532.08`), yielding a **BSCR of R3,652 m** (`3,651.58`). Total
+  diversification is **R3,468 m** (`3,468.42`), or **48.7%** of the undiversified
+  stand-alone sum.
+- **Total SCR & solvency cover:** Adding the undiversified **R350 m**
+  operational charge produces **SCR = R4,002 m** (`4,001.58`). Against
+  **R6,000 m** of eligible own funds and a **30%** management buffer (buffered
+  target **R5,202 m**), the solvency cover ratio is **150%** (`149.9%`),
+  leaving a surplus of **R1,998 m** over SCR (**+R798 m** above the buffered
+  target, in the **green** band).
+- **Euler risk attribution:** Market risk accounts for **62.9%** of BSCR
+  (**R2,298 m**), led by Equity (**R1,242 m** diversified from R1,500 m,
+  retaining **83%** with marginal $\partial\text{BSCR}/\partial S_{\text{eq}} = 0.828$).
+  By contrast, Longevity (negatively correlated at $-0.25$ with Mortality inside
+  a smaller module) retains just **18%** of its R300 m stand-alone charge
+  (**R54 m**, marginal `0.181`).
+- **Correlation contagion & copula check:** Forcing all correlations to
+  $\rho = 0.75$ across both levels erodes diversification from **48.7%** to
+  **16.7%**, lifting SCR to **R6,278 m** and pushing solvency cover down to
+  **96%** (below SCR). Running the default **50,000-scenario** BSCR simulation
+  (`seed = 20240601`, normal marginals) gives a Gaussian-copula 99.5% VaR of
+  **R3,661 m** (`+0.25%`, or `0.3` standard errors from the **R3,652 m**
+  formula), whereas a Student-$t$ copula with $\nu = 4$ ($\lambda_U = 14.4\%$ at
+  $\rho = 0.25$ and $25.3\%$ at $\rho = 0.50$) lifts 99.5% VaR to **R3,993 m**
+  (`+9.34%` above the formula, or `7.3` standard errors).
+
+## Capital management & ORSA applications
+
+```{=html}
+<div class="sc-steps">
+  <article>
+    <h3>1. Attribute capital to business lines</h3>
+    <p>Use Euler contributions and marginal derivatives ∂BSCR/∂Sᵢ to price capital consumption in RoRAC hurdles, new-business repricing and asset-allocation trade-offs without arbitrary pro-rata scaling.</p>
+  </article>
+  <article>
+    <h3>2. Quantify diversification erosion in the ORSA</h3>
+    <p>In systemic crises, equity falls, credit spreads widen and lapse spikes arrive together. Uniform and scalar correlation stresses show how quickly management buffers are consumed when diversification evaporates.</p>
+  </article>
+  <article>
+    <h3>3. Test standard-formula appropriateness</h3>
+    <p>An Own Risk and Solvency Assessment must evaluate where a standard variance–covariance formula under- or over-states risk. Comparing Gaussian and Student-t copulas isolates the unmodelled cost of tail dependence.</p>
+  </article>
+  <article>
+    <h3>4. Govern ad-hoc correlation judgements</h3>
+    <p>Expert-elicited correlation matrices frequently violate positive semi-definiteness. Cholesky diagnostics and minimum-λ identity shrinkage make consistency repairs explicit, auditable and reproducible.</p>
+  </article>
+</div>
+```
+
+## Synthetic data, simplifications and limitations
+
+This lab is an **educational actuarial demonstration** built entirely on
+synthetic numbers. Keep the following simplifications in mind when interpreting
+results:
+
+- **Not regulatory SAM / FSI advice or calibration:** Real Prudential Authority
+  FSI standards include sub-module nuances (such as interest-rate up/down
+  directional selection, equity symmetric adjustments, dynamic lapse rules,
+  catastrophe scenario footprints, counterparty Type 1 vs Type 2 formulas and
+  ring-fenced participation treatments) that are intentionally omitted here in
+  favour of user-editable stand-alone charges.
+- **Simplified LAC & operational risk:** Loss-absorbing capacity of technical
+  provisions and deferred taxes is represented by a single proportional slider
+  $\gamma_{\text{LAC}}$ rather than re-valuing discretionary bonus reductions and
+  recoverable tax assets under each stressed scenario. Operational risk is
+  treated as a flat R million input rather than a premium/provision/BSCR-capped
+  formula.
+- **Static marginals in copula checks:** The Monte Carlo engine calibrates
+  zero-mean normal or shifted-lognormal marginals so each risk's 99.5% quantile
+  matches its stand-alone charge. Full internal models simulate underlying risk
+  drivers (yield curves, equity indices, mortality tables, claim severities) and
+  re-price liabilities non-linearly across the balance sheet.
+- **Reproducibility:** The simulation uses a deterministic 32-bit `mulberry32`
+  PRNG with Box–Muller normals, Marsaglia–Tsang gamma/chi-square variates and
+  common random numbers across Gaussian and Student-$t$ copulas, verified by
+  automated tests (`node --test tests/sam-capital.test.mjs`).
+
+[More projects](../index.qmd) · [Back to the portfolio](../../index.qmd)
+
+```{=html}
+<script src="../../assets/sam-capital/data.js"></script>
+<script src="../../assets/sam-capital/model.js"></script>
+<script src="../../assets/sam-capital/ui.js"></script>
+```
