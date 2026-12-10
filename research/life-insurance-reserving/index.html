@@ -226,6 +226,7 @@ window.Quarto = {
   </ul></li>
   <li><a href="#actuarial-interpretation" id="toc-actuarial-interpretation" class="nav-link" data-scroll-target="#actuarial-interpretation">Actuarial Interpretation</a></li>
   <li><a href="#model-limitations" id="toc-model-limitations" class="nav-link" data-scroll-target="#model-limitations">Model Limitations</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
     </div>
@@ -289,34 +290,34 @@ window.Quarto = {
 </section>
 <section id="methodology" class="level2">
 <h2 class="anchored" data-anchor-id="methodology">Methodology</h2>
-<p>Consider a policy issued to a life aged <span class="math inline">\(x\)</span>, with term <span class="math inline">\(n\)</span>, annual effective interest rate <span class="math inline">\(i\)</span>, discount factor <span class="math inline">\(v=(1+i)^{-1}\)</span>, and sum assured <span class="math inline">\(S\)</span>. Let <span class="math inline">\(q_{x+t}\)</span> denote the one-year mortality rate at attained age <span class="math inline">\(x+t\)</span>.</p>
+<p>Following standard international actuarial notation and equivalence-principle reserving (Bowers et al., 1997, Chs. 4–7; Dickson, Hardy and Waters, 2019, Chs. 4–7), consider a term-assurance policy issued to a life aged <span class="math inline">\(x\)</span>, with term <span class="math inline">\(n\)</span>, annual effective interest rate <span class="math inline">\(i\)</span>, discount factor <span class="math inline">\(v=(1+i)^{-1}\)</span>, and sum assured <span class="math inline">\(S\)</span>. In the R implementation below, one-year mortality rates <span class="math inline">\(q_{x+t}\)</span> at attained age <span class="math inline">\(x+t\)</span> are generated from a synthetic <strong>Gompertz–Makeham</strong> hazard <span class="math inline">\(\mu_x = a + b c^x\)</span> (Gompertz, 1825; Makeham, 1860).</p>
 <p>The probability of surviving from issue to the start of policy year <span class="math inline">\(t+1\)</span> is</p>
 <p><span class="math display">\[
 {}_{t}p_x =
 \prod_{j=0}^{t-1} (1-q_{x+j}),
 \qquad {}_0p_x = 1.
 \]</span></p>
-<p>For a benefit payable at the end of the year of death, the actuarial present value of a term assurance is</p>
+<p>For a death benefit payable at the end of the year of death, the actuarial present value of a unit <span class="math inline">\(n\)</span>-year term assurance is</p>
 <p><span class="math display">\[
 A^{1}_{x:\overline{n}|}
 =
 \sum_{t=0}^{n-1}
 v^{t+1} {}_{t}p_x q_{x+t}.
 \]</span></p>
-<p>If premiums are payable annually in advance while the policyholder is alive, the temporary life annuity-due factor is</p>
+<p>With level premiums payable annually in advance while the policyholder remains alive, the temporary life annuity-due factor is</p>
 <p><span class="math display">\[
 \ddot{a}_{x:\overline{n}|}
 =
 \sum_{t=0}^{n-1}
 v^t {}_{t}p_x.
 \]</span></p>
-<p>The net annual level premium is therefore</p>
+<p>Setting expected discounted premiums equal to expected discounted benefits under the equivalence principle yields the net annual level premium:</p>
 <p><span class="math display">\[
 P =
 \frac{S A^{1}_{x:\overline{n}|}}
 {\ddot{a}_{x:\overline{n}|}}.
 \]</span></p>
-<p>At duration <span class="math inline">\(k\)</span>, immediately after the <span class="math inline">\(k\)</span>-th policy anniversary, the prospective net reserve for an in-force policy is</p>
+<p>At duration <span class="math inline">\(k\)</span>, immediately after the <span class="math inline">\(k\)</span>-th policy anniversary, the prospective net reserve <span class="math inline">\(V_k\)</span> for an in-force policy equals the present value of future benefits less the present value of future net premiums:</p>
 <p><span class="math display">\[
 V_k =
 S
@@ -327,7 +328,7 @@ P
 \sum_{t=0}^{n-k-1}
 v^t {}_{t}p_{x+k}.
 \]</span></p>
-<p>This reserve is a best-estimate technical measure under the selected valuation basis. In production, it would normally be extended for expenses, lapses, reinsurance, policyholder options, risk adjustment, contractual service margin, capital requirements, and governance controls.</p>
+<p>This reserve is a best-estimate technical measure under the selected valuation basis. In corporate reporting under IFRS 17 (IASB, 2017), it would be extended for expenses, lapses, reinsurance, policyholder options, Risk Adjustment, Contractual Service Margin, capital requirements, and formal model governance controls.</p>
 </section>
 <section id="implementation-in-r" class="level2">
 <h2 class="anchored" data-anchor-id="implementation-in-r">Implementation in R</h2>
@@ -1067,6 +1068,16 @@ v^t {}_{t}p_{x+k}.
 <li>governance controls such as assumption versioning, reconciliations, and model change logs.</li>
 </ul>
 <p>Those omissions are deliberate. The purpose of the article is to present a compact, auditable R implementation of the core mechanics before layering on product complexity.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li>Gompertz, B. (1825), “On the nature of the function expressive of the law of human mortality, and on a new mode of determining the value of life contingencies”, <em>Philosophical Transactions of the Royal Society of London</em>, 115, 513–583.</li>
+<li>Makeham, W. M. (1860), “On the law of mortality and the construction of annuity tables”, <em>Journal of the Institute of Actuaries</em>, 8(6), 301–310.</li>
+<li>Bowers, N. L., Gerber, H. U., Hickman, J. C., Jones, D. A., and Nesbitt, C. J. (1997), <em>Actuarial Mathematics</em> (2nd ed.), Society of Actuaries, Chapters 4–7.</li>
+<li>Dickson, D. C. M., Hardy, M. R., and Waters, H. R. (2019), <em>Actuarial Mathematics for Life Contingent Risks</em> (3rd ed.), Cambridge University Press, Chapters 4–7.</li>
+<li>International Accounting Standards Board (2017, amended June 2020), <em>IFRS 17 Insurance Contracts</em>, IFRS Foundation.</li>
+</ul>
 
 
 </section>

@@ -228,6 +228,7 @@ window.Quarto = {
   </ul></li>
   <li><a href="#actuarial-commercial-interpretation" id="toc-actuarial-commercial-interpretation" class="nav-link" data-scroll-target="#actuarial-commercial-interpretation">Actuarial &amp; Commercial Interpretation</a></li>
   <li><a href="#model-limitations" id="toc-model-limitations" class="nav-link" data-scroll-target="#model-limitations">Model Limitations</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
     </div>
@@ -294,17 +295,17 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="mathematical-framework">Mathematical Framework</h2>
 <section id="collective-risk-model-gross-of-reinsurance" class="level3">
 <h3 class="anchored" data-anchor-id="collective-risk-model-gross-of-reinsurance">Collective Risk Model (Gross of Reinsurance)</h3>
-<p>Let <span class="math inline">\(N\)</span> denote the number of claims occurring in a one-year policy period and <span class="math inline">\(X_1, X_2, \dots, X_N\)</span> denote the individual ground-up claim severities. Under the standard collective risk model:</p>
+<p>To separate how often claims arrive from how large each claim turns out to be, general-insurance risk theory models annual aggregate losses using the classical collective risk framework introduced by <strong>Lundberg (1903)</strong> and <strong>Cramér (1930)</strong>. Let <span class="math inline">\(N\)</span> represent the claim count over a one-year policy period and <span class="math inline">\(X_1, X_2, \dots, X_N\)</span> the individual ground-up claim severities:</p>
 <ol type="1">
 <li><span class="math inline">\(N \sim \text{Poisson}(\lambda)\)</span>, with <span class="math inline">\(\operatorname{E}[N] = \operatorname{Var}(N) = \lambda\)</span>;</li>
 <li><span class="math inline">\(X_1, X_2, \dots\)</span> are independent and identically distributed positive random variables, independent of <span class="math inline">\(N\)</span>; and</li>
-<li>the gross annual aggregate portfolio loss is</li>
+<li>total gross annual loss equals their random sum:</li>
 </ol>
 <p><span class="math display">\[
 S_{\text{gross}} = \sum_{i=1}^{N} X_i,
 \qquad \text{with } S_{\text{gross}} = 0 \text{ when } N = 0.
 \]</span></p>
-<p>When individual claim severities follow a two-parameter Lognormal distribution, <span class="math inline">\(\ln X_i \sim \mathcal{N}(\mu, \sigma^2)\)</span>, the untamed k-th raw moment is <span class="math inline">\(\operatorname{E}[X^k] = \exp\!\left(k\mu + \tfrac{1}{2}k^2\sigma^2\right)\)</span>. By Wald’s identities for a compound Poisson process,</p>
+<p>When claim sizes follow a two-parameter Lognormal distribution, <span class="math inline">\(\ln X_i \sim \mathcal{N}(\mu, \sigma^2)\)</span>, the uncapped <span class="math inline">\(k\)</span>-th raw moment is <span class="math inline">\(\operatorname{E}[X^k] = \exp\!\left(k\mu + \tfrac{1}{2}k^2\sigma^2\right)\)</span>. Applying <strong>Wald’s (1944)</strong> random-sum identities gives exact expressions for the gross annual mean and variance (Klugman, Panjer and Willmot, 2019, Ch. 9):</p>
 <p><span class="math display">\[
 \operatorname{E}[S_{\text{gross}}] = \lambda \operatorname{E}[X],
 \qquad
@@ -313,34 +314,34 @@ S_{\text{gross}} = \sum_{i=1}^{N} X_i,
 </section>
 <section id="individual-excess-of-loss-xol-treaty-at-retention-m" class="level3">
 <h3 class="anchored" data-anchor-id="individual-excess-of-loss-xol-treaty-at-retention-m">Individual Excess of Loss (XoL) Treaty at Retention <span class="math inline">\(M\)</span></h3>
-<p>Under an unlimited per-risk Excess of Loss treaty with attachment (retention) point <span class="math inline">\(M &gt; 0\)</span>, each ground-up claim <span class="math inline">\(X_i\)</span> is partitioned into two orthogonal layers:</p>
+<p>Under an unlimited per-risk Excess of Loss treaty attaching at retention <span class="math inline">\(M &gt; 0\)</span>, each claim <span class="math inline">\(X_i\)</span> splits at the cap into a retained layer and a ceded layer (Albrecher, Beirlant and Teugels, 2017, Ch. 1):</p>
 <p><span class="math display">\[
 Y_i = \min(X_i, M) \quad \text{(Retained by the insurer / cell)},
 \]</span></p>
 <p><span class="math display">\[
 Z_i = \max(X_i - M, 0) \quad \text{(Ceded to the XoL reinsurer)},
 \]</span></p>
-<p>such that <span class="math inline">\(X_i = Y_i + Z_i\)</span> holds identically for every claim. The net retained and ceded annual aggregate losses are therefore</p>
+<p>so <span class="math inline">\(X_i = Y_i + Z_i\)</span> for every claim. Across the year, net retained and ceded aggregate losses are</p>
 <p><span class="math display">\[
 S_{\text{net}}(M) = \sum_{i=1}^{N} \min(X_i, M),
 \qquad
 S_{\text{ceded}}(M) = \sum_{i=1}^{N} \max(X_i - M, 0).
 \]</span></p>
-<p>For <span class="math inline">\(X \sim \text{Lognormal}(\mu, \sigma^2)\)</span>, the limited expected value <span class="math inline">\(\operatorname{E}[\min(X, M)]\)</span> admits the exact closed-form expression:</p>
+<p>For <span class="math inline">\(X \sim \text{Lognormal}(\mu, \sigma^2)\)</span>, the limited expected value <span class="math inline">\(\operatorname{E}[\min(X, M)]\)</span> and second limited moment admit exact closed-form expressions (Klugman, Panjer and Willmot, 2019, Ch. 5 &amp; Appendix A):</p>
 <p><span class="math display">\[
 \operatorname{E}[Y] = \operatorname{E}[\min(X, M)]
 = \exp\!\left(\mu + \frac{\sigma^2}{2}\right)
   \Phi\!\left(\frac{\ln M - \mu - \sigma^2}{\sigma}\right)
   + M\left[1 - \Phi\!\left(\frac{\ln M - \mu}{\sigma}\right)\right],
 \]</span></p>
-<p>and the second retained raw moment is</p>
+<p>and</p>
 <p><span class="math display">\[
 \operatorname{E}[Y^2] = \operatorname{E}[\min(X, M)^2]
 = \exp\!\left(2\mu + 2\sigma^2\right)
   \Phi\!\left(\frac{\ln M - \mu - 2\sigma^2}{\sigma}\right)
   + M^2\left[1 - \Phi\!\left(\frac{\ln M - \mu}{\sigma}\right)\right],
 \]</span></p>
-<p>where <span class="math inline">\(\Phi(\cdot)\)</span> is the standard normal cumulative distribution function. While these expressions give exact means and variances for <span class="math inline">\(S_{\text{net}}(M)\)</span>, evaluating high quantiles such as the <strong>99.5% Value-at-Risk (<span class="math inline">\(\text{VaR}_{0.995}\)</span>)</strong> and <strong>99% Tail Value-at-Risk (<span class="math inline">\(\text{TVaR}_{0.99}\)</span>)</strong> requires numerical approximation or Monte Carlo simulation.</p>
+<p>where <span class="math inline">\(\Phi(\cdot)\)</span> is the standard normal cumulative distribution function. While those formulas pin down exact moments for <span class="math inline">\(S_{\text{net}}(M)\)</span>, extreme tail risk metrics — particularly the <strong>99.5% Value-at-Risk (<span class="math inline">\(\text{VaR}_{0.995}\)</span>)</strong> corresponding to the one-year 1-in-200 solvency benchmark under South Africa’s <strong>Prudential Standard FSI 4</strong> (Prudential Authority, 2018) and the <strong>99% Tail Value-at-Risk (<span class="math inline">\(\text{TVaR}_{0.99}\)</span>)</strong> — require numerical evaluation or Monte Carlo simulation.</p>
 <hr>
 </section>
 </section>
@@ -738,6 +739,16 @@ S_{\text{ceded}}(M) = \sum_{i=1}^{N} \max(X_i - M, 0).
 <li><strong>Aggregate Deductibles and Stop-Loss:</strong> Many cell-captive arrangements combine per-risk XoL with an annual aggregate deductible (AAD) or aggregate stop-loss cap.</li>
 <li><strong>Parameter and Contagion Uncertainty:</strong> Using a fixed Poisson intensity <span class="math inline">\(\lambda\)</span> ignores latent catastrophe clustering or inflation shock; replacing Poisson with a Negative Binomial (Poisson–Gamma mixture) introduces contagious frequency volatility.</li>
 <li><strong>Claims Inflation and Settlement Delays (IBNR):</strong> Long-tailed classes require projecting inflation between occurrence and settlement, as inflation erodes the real value of a fixed nominal retention <span class="math inline">\(M\)</span> over time (the <em>leveraged inflation</em> effect on XoL layers).</li>
+</ul>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li>Lundberg, F. (1903), <em>Approximerad framställning af sannolikhetsfunktionen. Återförsäkring af kollektivrisker</em>, Almqvist &amp; Wiksell, Uppsala; and Cramér, H. (1930), <em>On the Mathematical Theory of Risk</em>, Skandia Jubilee Volume, Stockholm.</li>
+<li>Wald, A. (1944), “On cumulative sums of random variables”, <em>The Annals of Mathematical Statistics</em>, 15(3), 283–296.</li>
+<li>Klugman, S. A., Panjer, H. H., and Willmot, G. E. (2019), <em>Loss Models: From Data to Decisions</em> (5th ed.), Wiley, Chapters 5, 9 &amp; Appendix A (Lognormal limited expected values and compound Poisson moments).</li>
+<li>Albrecher, H., Beirlant, J., and Teugels, J. L. (2017), <em>Reinsurance: Actuarial and Statistical Aspects</em>, Wiley, Chapter 1 (Excess of Loss reinsurance structures).</li>
+<li>Prudential Authority, South African Reserve Bank (2018), <em>Financial Soundness Standards for Insurers: FSI 4 — Calculation of the SCR Using the Standardised Formula</em> (99.5% one-year VaR solvency calibration).</li>
 </ul>
 <script src="../../assets/automation/reinsurance-sim.js"></script>
 

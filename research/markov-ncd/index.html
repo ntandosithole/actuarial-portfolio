@@ -226,6 +226,7 @@ window.Quarto = {
   <li><a href="#actuarial-interpretation" id="toc-actuarial-interpretation" class="nav-link" data-scroll-target="#actuarial-interpretation">Actuarial Interpretation</a></li>
   <li><a href="#model-limitations" id="toc-model-limitations" class="nav-link" data-scroll-target="#model-limitations">Model Limitations</a></li>
   <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
     </div>
@@ -288,17 +289,17 @@ window.Quarto = {
 </section>
 <section id="methodology" class="level2">
 <h2 class="anchored" data-anchor-id="methodology">Methodology</h2>
-<p>Let <span class="math inline">\(X_t\)</span> denote the NCD class occupied at the start of policy year <span class="math inline">\(t\)</span>. The state space is</p>
+<p>A no-claims discount scale tracks rating migration cleanly as a discrete-time finite-state Markov chain (Norris, 1997, Ch. 1; Lemaire, 1995, Ch. 3). Writing <span class="math inline">\(X_t\)</span> for the NCD class occupied at the start of policy year <span class="math inline">\(t\)</span>, the state space is</p>
 <p><span class="math display">\[
 \mathcal{S} = \{1,2,3,4\},
 \]</span></p>
-<p>where Class 1 carries no discount and Class 4 carries the highest discount. Under the first-order Markov assumption,</p>
+<p>where Class 1 carries no discount and Class 4 carries the highest discount. Under the first-order Markov property, next year’s transition probabilities depend only on the current rating class rather than earlier claim history:</p>
 <p><span class="math display">\[
 \Pr(X_{t+1}=j \mid X_t=i, X_{t-1},\ldots,X_0)
 = \Pr(X_{t+1}=j \mid X_t=i)
 = p_{ij}.
 \]</span></p>
-<p>The one-year transition matrix is</p>
+<p>The illustrative one-year transition matrix is</p>
 <p><span class="math display">\[
 \mathbf{P}
 =
@@ -309,28 +310,27 @@ window.Quarto = {
 0.00 &amp; 0.00 &amp; 0.05 &amp; 0.95
 \end{pmatrix}.
 \]</span></p>
-<p>Each row sums to one. Entry <span class="math inline">\(p_{ij}\)</span> is the probability that a policyholder in Class <span class="math inline">\(i\)</span> at the start of one year occupies Class <span class="math inline">\(j\)</span> at the start of the next year.</p>
-<p>If <span class="math inline">\(\boldsymbol{q}_0\)</span> is the initial row vector of class probabilities, the distribution after <span class="math inline">\(t\)</span> transitions is</p>
+<p>Each row sums to one, with <span class="math inline">\(p_{ij}\)</span> giving the probability that a policyholder starting one year in Class <span class="math inline">\(i\)</span> moves to Class <span class="math inline">\(j\)</span> at the next renewal (reflecting claim-free progression versus step-back rules after one or more claims; see Denuit et al., 2007, Ch. 7).</p>
+<p>By the Chapman–Kolmogorov equations (Norris, 1997, Theorem 1.1.3), starting from initial class distribution row vector <span class="math inline">\(\boldsymbol{q}_0\)</span> produces the <span class="math inline">\(t\)</span>-step distribution by matrix powers:</p>
 <p><span class="math display">\[
 \boldsymbol{q}_t = \boldsymbol{q}_0\mathbf{P}^t.
 \]</span></p>
-<p>For a base annual premium <span class="math inline">\(B\)</span> and discount vector <span class="math inline">\(\boldsymbol{d}=(d_1,\ldots,d_4)^\mathsf{T}\)</span>, the premium vector is</p>
+<p>Because this chain is finite, irreducible and aperiodic, it converges over time to a unique stationary distribution <span class="math inline">\(\boldsymbol{\pi}\)</span> satisfying <span class="math inline">\(\boldsymbol{\pi}\mathbf{P} = \boldsymbol{\pi}\)</span> with <span class="math inline">\(\sum_i \pi_i = 1\)</span>.</p>
+<p>Separating rating migration from commercial pricing lets us test discount scales independently of claims rules. For a base annual premium <span class="math inline">\(B\)</span> and discount vector <span class="math inline">\(\boldsymbol{d}=(d_1,\ldots,d_4)^\mathsf{T}\)</span>, the net premium vector is</p>
 <p><span class="math display">\[
 \boldsymbol{b}
 = B(\boldsymbol{1}-\boldsymbol{d}).
 \]</span></p>
-<p>The expected premium payable in policy year <span class="math inline">\(t+1\)</span> is therefore</p>
+<p>The expected premium payable in policy year <span class="math inline">\(t+1\)</span> and cumulative expected premium over <span class="math inline">\(n\)</span> years are therefore</p>
 <p><span class="math display">\[
 \operatorname{E}[B_{t+1}]
 = \boldsymbol{q}_0\mathbf{P}^{t}\boldsymbol{b},
-\]</span></p>
-<p>and expected cumulative premium over <span class="math inline">\(n\)</span> years is</p>
-<p><span class="math display">\[
+\qquad
 \operatorname{E}[C_n]
 = \sum_{t=0}^{n-1}
-  \boldsymbol{q}_0\mathbf{P}^{t}\boldsymbol{b}.
+  \boldsymbol{q}_0\mathbf{P}^{t}\boldsymbol{b},
 \]</span></p>
-<p>This timing convention assumes that the premium for each year is determined by the class occupied at the start of that year.</p>
+<p>under the convention that each year’s renewal premium is set by the class occupied at the start of that year.</p>
 </section>
 <section id="implementation-in-r" class="level2">
 <h2 class="anchored" data-anchor-id="implementation-in-r">Implementation in R</h2>
@@ -801,6 +801,14 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
 <p>A Markov-chain representation of an NCD system provides a concise link between policyholder claims experience, rating-class migration, and future premium income. The model is transparent, auditable, and straightforward to implement in R.</p>
 <p>For practical actuarial use, the next development step would be to estimate transition matrices from portfolio experience, segment the assumptions by material risk characteristics, and integrate projected premium with claims, expenses, lapses, and capital requirements.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li>Norris, J. R. (1997), <em>Markov Chains</em>, Cambridge University Press, Chapter 1 (discrete-time chains, Chapman–Kolmogorov equations and stationary distributions).</li>
+<li>Lemaire, J. (1995), <em>Bonus-Malus Systems in Automobile Insurance</em>, Kluwer Academic Publishers, Chapter 3 (Markov modelling of merit-rating scales).</li>
+<li>Denuit, M., Maréchal, X., Pitrebois, S., and Walhin, J.-F. (2007), <em>Actuarial Modelling of Claim Counts: Risk Classification, Credibility and Bonus-Malus Systems</em>, Wiley, Chapter 7.</li>
+</ul>
 
 
 </section>

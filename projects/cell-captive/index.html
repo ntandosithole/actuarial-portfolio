@@ -464,22 +464,19 @@ window.Quarto = {
     <details class="cc-chart-details">
       <summary>Inspect annual percentile &amp; shortfall table</summary>
       <div class="cc-scroll" role="region" aria-label="Simulated capital ratio percentiles by year" tabindex="0">
-        
-<table class="cc-table cc-table-compact caption-top">
-<caption>Simulated year-end cell capital ÷ required capital percentiles and annual shortfall probability.</caption>
-<thead>
-<tr class="header">
-<th data-quarto-table-cell-role="th" scope="col">Year</th>
-<th data-quarto-table-cell-role="th" scope="col">5th pct.</th>
-<th data-quarto-table-cell-role="th" scope="col">Median</th>
-<th data-quarto-table-cell-role="th" scope="col">95th pct.</th>
-<th data-quarto-table-cell-role="th" scope="col">Shortfall prob.</th>
-</tr>
-</thead>
-<tbody id="cc-fan-body">
-</tbody>
-</table>
-
+        <table class="cc-table cc-table-compact">
+          <caption>Simulated year-end cell capital ÷ required capital percentiles and annual shortfall probability.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Year</th>
+              <th scope="col">5th pct.</th>
+              <th scope="col">Median</th>
+              <th scope="col">95th pct.</th>
+              <th scope="col">Shortfall prob.</th>
+            </tr>
+          </thead>
+          <tbody id="cc-fan-body"></tbody>
+        </table>
       </div>
     </details>
   </section>
@@ -493,19 +490,16 @@ window.Quarto = {
     <details class="cc-chart-details">
       <summary>Inspect histogram bin shares</summary>
       <div class="cc-scroll" role="region" aria-label="Cumulative profit-share histogram table" tabindex="0">
-        
-<table class="cc-table cc-table-compact caption-top">
-<caption>Distribution of cumulative profit share paid to the cell owner across simulated paths (ZAR).</caption>
-<thead>
-<tr class="header">
-<th data-quarto-table-cell-role="th" scope="col">Cumulative profit-share band</th>
-<th data-quarto-table-cell-role="th" scope="col">Share of paths</th>
-</tr>
-</thead>
-<tbody id="cc-hist-body">
-</tbody>
-</table>
-
+        <table class="cc-table cc-table-compact">
+          <caption>Distribution of cumulative profit share paid to the cell owner across simulated paths (ZAR).</caption>
+          <thead>
+            <tr>
+              <th scope="col">Cumulative profit-share band</th>
+              <th scope="col">Share of paths</th>
+            </tr>
+          </thead>
+          <tbody id="cc-hist-body"></tbody>
+        </table>
       </div>
     </details>
   </section>
@@ -513,75 +507,66 @@ window.Quarto = {
 
 <h3 class="anchored">Deterministic annual underwriting &amp; profit schedule</h3>
 <div class="cc-scroll" role="region" aria-label="Deterministic annual underwriting and profit schedule" tabindex="0">
-  
-<table class="cc-table caption-top">
-<caption>Synthetic base-case cell revenue account in ZAR millions (pre-tax). Net RI premium is ceded quota-share premium less ceding commission plus any stop-loss premium.</caption>
-<thead>
-<tr class="header">
-<th data-quarto-table-cell-role="th" scope="col">Period</th>
-<th data-quarto-table-cell-role="th" scope="col">GWP (R m)</th>
-<th data-quarto-table-cell-role="th" scope="col">Commission (R m)</th>
-<th data-quarto-table-cell-role="th" scope="col">Insurer fees (R m)</th>
-<th data-quarto-table-cell-role="th" scope="col">Net RI prem. (R m)</th>
-<th data-quarto-table-cell-role="th" scope="col">Gross claims (R m)</th>
-<th data-quarto-table-cell-role="th" scope="col">RI recoveries (R m)</th>
-<th data-quarto-table-cell-role="th" scope="col">Inv. income (R m)</th>
-<th data-quarto-table-cell-role="th" scope="col">Expenses (R m)</th>
-<th data-quarto-table-cell-role="th" scope="col">Cell profit (R m)</th>
-</tr>
-</thead>
-<tbody id="cc-waterfall-body">
-</tbody>
-</table>
-
+  <table class="cc-table">
+    <caption>Synthetic base-case cell revenue account in ZAR millions (pre-tax). Net RI premium is ceded quota-share premium less ceding commission plus any stop-loss premium.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Period</th>
+        <th scope="col">GWP (R m)</th>
+        <th scope="col">Commission (R m)</th>
+        <th scope="col">Insurer fees (R m)</th>
+        <th scope="col">Net RI prem. (R m)</th>
+        <th scope="col">Gross claims (R m)</th>
+        <th scope="col">RI recoveries (R m)</th>
+        <th scope="col">Inv. income (R m)</th>
+        <th scope="col">Expenses (R m)</th>
+        <th scope="col">Cell profit (R m)</th>
+      </tr>
+    </thead>
+    <tbody id="cc-waterfall-body"></tbody>
+  </table>
 </div>
 
 <h3 class="anchored">Deterministic capital roll-forward, dividend gate &amp; capital release</h3>
 <div class="cc-scroll" role="region" aria-label="Deterministic capital roll-forward and release schedule" tabindex="0">
-  
-<table class="cc-table caption-top">
-<caption>Year-end cell equity, required and target capital, solvency ratio, dividends paid, host-insurer deficit funding and required capital released (ZAR millions, except capital ratio).</caption>
-<thead>
-<tr class="header">
-<th data-quarto-table-cell-role="th" scope="col">Year</th>
-<th data-quarto-table-cell-role="th" scope="col">Cell capital (R m)</th>
-<th data-quarto-table-cell-role="th" scope="col">Required cap. (R m)</th>
-<th data-quarto-table-cell-role="th" scope="col">Target cap. (R m)</th>
-<th data-quarto-table-cell-role="th" scope="col">Capital ratio</th>
-<th data-quarto-table-cell-role="th" scope="col">Profit share (R m)</th>
-<th data-quarto-table-cell-role="th" scope="col">Host funding (R m)</th>
-<th data-quarto-table-cell-role="th" scope="col">Deficit bal. (R m)</th>
-<th data-quarto-table-cell-role="th" scope="col">Cap. released (R m)</th>
-</tr>
-</thead>
-<tbody id="cc-capital-body">
-</tbody>
-</table>
-
+  <table class="cc-table">
+    <caption>Year-end cell equity, required and target capital, solvency ratio, dividends paid, host-insurer deficit funding and required capital released (ZAR millions, except capital ratio).</caption>
+    <thead>
+      <tr>
+        <th scope="col">Year</th>
+        <th scope="col">Cell capital (R m)</th>
+        <th scope="col">Required cap. (R m)</th>
+        <th scope="col">Target cap. (R m)</th>
+        <th scope="col">Capital ratio</th>
+        <th scope="col">Profit share (R m)</th>
+        <th scope="col">Host funding (R m)</th>
+        <th scope="col">Deficit bal. (R m)</th>
+        <th scope="col">Cap. released (R m)</th>
+      </tr>
+    </thead>
+    <tbody id="cc-capital-body"></tbody>
+  </table>
 </div>
 
 <h3 class="anchored">Reinsurance &amp; deficit-clause structure comparison</h3>
 <p id="cc-compare-status" class="cc-status" role="status" aria-live="polite"></p>
 <div class="cc-scroll" role="region" aria-label="Structure comparison across reinsurance and deficit carry-forward options" tabindex="0">
-  
-<table class="cc-table caption-top">
-<caption>Common-random-number comparison across seven reinsurance and deficit-clause structures (synthetic ZAR). Retained shortfall is cumulative host-insurer funding still unrecovered at the end of the projection horizon; 95% TVaR averages the worst 5% of paths.</caption>
-<thead>
-<tr class="header">
-<th data-quarto-table-cell-role="th" scope="col">Structure</th>
-<th data-quarto-table-cell-role="th" scope="col">Mean profit share</th>
-<th data-quarto-table-cell-role="th" scope="col">5th pct. profit share</th>
-<th data-quarto-table-cell-role="th" scope="col">Shortfall prob.</th>
-<th data-quarto-table-cell-role="th" scope="col">Host funding prob.</th>
-<th data-quarto-table-cell-role="th" scope="col">Mean gross funding</th>
-<th data-quarto-table-cell-role="th" scope="col">Expected retained shortfall</th>
-<th data-quarto-table-cell-role="th" scope="col">95% TVaR shortfall</th>
-</tr>
-</thead>
-<tbody id="cc-compare-body">
-</tbody>
-</table>
-
+  <table class="cc-table">
+    <caption>Common-random-number comparison across seven reinsurance and deficit-clause structures (synthetic ZAR). Retained shortfall is cumulative host-insurer funding still unrecovered at the end of the projection horizon; 95% TVaR averages the worst 5% of paths.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Structure</th>
+        <th scope="col">Mean profit share</th>
+        <th scope="col">5th pct. profit share</th>
+        <th scope="col">Shortfall prob.</th>
+        <th scope="col">Host funding prob.</th>
+        <th scope="col">Mean gross funding</th>
+        <th scope="col">Expected retained shortfall</th>
+        <th scope="col">95% TVaR shortfall</th>
+      </tr>
+    </thead>
+    <tbody id="cc-compare-body"></tbody>
+  </table>
 </div>
 
 <div class="cc-note">
@@ -596,45 +581,46 @@ window.Quarto = {
 </section>
 <section id="the-mathematics-of-the-cell-account" class="level2">
 <h2 class="anchored" data-anchor-id="the-mathematics-of-the-cell-account">The mathematics of the cell account</h2>
-<p>Let projection years be <span class="math inline">\(t = 1, \dots, T\)</span>, with gross written premium compounding at rate <span class="math inline">\(g\)</span> from year-1 premium <span class="math inline">\(G_1\)</span>:</p>
+<p>In a South African third-party cell captive structure, the licensed host insurer holds all policy assets and liabilities on its balance sheet, while a separate ring-fenced share class tracks one programme’s underwriting, investment, reinsurance and capital movements over projection years <span class="math inline">\(t = 1, \dots, T\)</span> (Prudential Authority and FSCA, 2018). Gross written premium grows or runs off geometrically at annual rate <span class="math inline">\(g\)</span> from Year-1 premium <span class="math inline">\(G_1\)</span>, while a deterministic claims shock <span class="math inline">\(m \ge 1\)</span> can be targeted at a chosen year <span class="math inline">\(t^*\)</span> (<span class="math inline">\(t^* = 0\)</span> leaves the baseline unshocked):</p>
 <p><span class="math display">\[
 G_t = G_1 (1 + g)^{t-1}, \qquad \mu_t = \mu_0 \cdot m^{\mathbb{I}(t = t^*)},
 \]</span></p>
-<p>where <span class="math inline">\(\mu_0\)</span> is the baseline expected gross loss ratio and <span class="math inline">\(m \ge 1\)</span> is an optional stress multiplier applied in adverse year <span class="math inline">\(t^*\)</span> (<span class="math inline">\(t^* = 0\)</span> disables the deterministic stress).</p>
+<p>where <span class="math inline">\(\mu_0\)</span> is the baseline expected gross loss ratio.</p>
 <section id="correlated-mean-preserving-lognormal-loss-ratios" class="level3">
 <h3 class="anchored" data-anchor-id="correlated-mean-preserving-lognormal-loss-ratios">Correlated mean-preserving lognormal loss ratios</h3>
-<p>To capture multi-year underwriting cycles and persistent pricing errors without distorting the expected loss ratio, each Monte Carlo path draws independent standard normal innovations <span class="math inline">\(\varepsilon_t \sim \mathcal{N}(0,1)\)</span> via the Box–Muller transform from a seeded 32-bit <code>mulberry32</code> generator and constructs a stationary AR(1) latent shock <span class="math inline">\(Z_t\)</span> with persistence <span class="math inline">\(\rho \in [0, 0.9]\)</span>:</p>
+<p>Underwriting experience rarely arrives as independent year-to-year coin tosses: pricing cycles, claims inflation and economic downturns tend to persist across adjacent years. To capture multi-year persistence without tilting the long-run expected loss ratio, each Monte Carlo path draws standard normal innovations <span class="math inline">\(\varepsilon_t \sim \mathcal{N}(0, 1)\)</span> (from a seeded <code>mulberry32</code> generator with Box–Muller transformation) and feeds them into a <strong>stationary AR(1) process</strong> <span class="math inline">\(Z_t\)</span> with persistence parameter <span class="math inline">\(\rho \in [0, 0.9]\)</span> (Box, Jenkins, Reinsel and Ljung, 2015, Ch. 3):</p>
 <p><span class="math display">\[
-Z_1 = \varepsilon_1, \qquad Z_t = \rho Z_{t-1} + \sqrt{1 - \rho^2}\,\varepsilon_t \quad (t \ge 2),
+Z_1 = \varepsilon_1, \qquad Z_t = \rho Z_{t-1} + \sqrt{1 - \rho^2}\,\varepsilon_t \quad (t \ge 2).
 \]</span></p>
-<p>so that <span class="math inline">\(\operatorname{Var}(Z_t) = 1\)</span> and <span class="math inline">\(\operatorname{Corr}(Z_t, Z_{t-1}) = \rho\)</span> in every projection year. Given target loss-ratio coefficient of variation <span class="math inline">\(\nu \ge 0\)</span>, setting <span class="math inline">\(\sigma^2 = \ln(1 + \nu^2)\)</span> yields a mean-preserving lognormal gross loss ratio:</p>
+<p>Scaling the innovation by <span class="math inline">\(\sqrt{1 - \rho^2}\)</span> keeps <span class="math inline">\(\operatorname{Var}(Z_t) = 1\)</span> in every year while inducing lag-one autocorrelation <span class="math inline">\(\operatorname{Corr}(Z_t, Z_{t-1}) = \rho\)</span>. Given a target loss-ratio coefficient of variation <span class="math inline">\(\nu \ge 0\)</span>, setting <span class="math inline">\(\sigma^2 = \ln(1 + \nu^2)\)</span> and applying the standard <span class="math inline">\(-\tfrac{1}{2}\sigma^2\)</span> lognormal convexity adjustment (Aitchison and Brown, 1957; Klugman, Panjer and Willmot, 2019, Ch. 5) gives a right-skewed gross loss ratio <span class="math inline">\(L_t\)</span> whose analytical mean stays anchored to <span class="math inline">\(\mu_t\)</span>:</p>
 <p><span class="math display">\[
 L_t = \mu_t \exp\!\left(\sigma Z_t - \tfrac{1}{2}\sigma^2\right), \qquad C_t^{\text{gross}} = G_t L_t,
 \]</span></p>
-<p>satisfying <span class="math inline">\(\mathbb{E}[L_t] = \mu_t\)</span> and <span class="math inline">\(\sqrt{\operatorname{Var}(L_t)} / \mathbb{E}[L_t] = \nu\)</span> analytically (when <span class="math inline">\(\nu = 0\)</span>, <span class="math inline">\(\sigma = 0\)</span> and <span class="math inline">\(L_t = \mu_t\)</span> deterministically).</p>
+<p>with <span class="math inline">\(\mathbb{E}[L_t] = \mu_t\)</span> and <span class="math inline">\(\sqrt{\operatorname{Var}(L_t)} / \mathbb{E}[L_t] = \nu\)</span> (collapsing to <span class="math inline">\(L_t = \mu_t\)</span> when <span class="math inline">\(\nu = 0\)</span>).</p>
 </section>
 <section id="reinsurance-revenue-account-and-balance-sheet" class="level3">
 <h3 class="anchored" data-anchor-id="reinsurance-revenue-account-and-balance-sheet">Reinsurance, revenue account and balance sheet</h3>
-<p>Under a proportional quota-share cession <span class="math inline">\(q \in [0, 1]\)</span> with ceding commission rate <span class="math inline">\(c_{\text{cede}}\)</span>, ceded premium is <span class="math inline">\(P_t^{\text{QS}} = q G_t\)</span>, ceding commission is <span class="math inline">\(K_t^{\text{QS}} = c_{\text{cede}} P_t^{\text{QS}}\)</span>, quota-share recoveries are <span class="math inline">\(R_t^{\text{QS}} = q C_t^{\text{gross}}\)</span>, and retained claims <span class="math inline">\(C_t^{\text{ret}} = (1 - q) C_t^{\text{gross}}\)</span> sit against retained premium <span class="math inline">\(G_t^{\text{ret}} = (1 - q) G_t\)</span>. An optional aggregate stop-loss layer (<span class="math inline">\(\mathbb{I}_{\text{SL}} \in \{0, 1\}\)</span>) protects retained claims between attachment ratio <span class="math inline">\(a\)</span> and exhaustion ratio <span class="math inline">\(b\)</span> (<span class="math inline">\(b &gt; a\)</span>) at rate-on-line <span class="math inline">\(r_{\text{rol}}\)</span>:</p>
+<p>Before profit is shared, the cell typically layers proportional and non-proportional protection consistent with the host insurer’s reinsurance policy (<strong>Prudential Standard GOI 3.3</strong>; Albrecher, Beirlant and Teugels, 2017, Chs. 1–2). A proportional quota-share treaty with cession <span class="math inline">\(q \in [0, 1]\)</span> and ceding commission rate <span class="math inline">\(c_{\text{cede}}\)</span> passes <span class="math inline">\(P_t^{\text{QS}} = q G_t\)</span> of premium and <span class="math inline">\(R_t^{\text{QS}} = q C_t^{\text{gross}}\)</span> of claims to the reinsurer while returning <span class="math inline">\(K_t^{\text{QS}} = c_{\text{cede}} P_t^{\text{QS}}\)</span> towards acquisition costs. The retained book has premium <span class="math inline">\(G_t^{\text{ret}} = (1 - q) G_t\)</span> and claims <span class="math inline">\(C_t^{\text{ret}} = (1 - q) C_t^{\text{gross}}\)</span>.</p>
+<p>Where enabled (<span class="math inline">\(\mathbb{I}_{\text{SL}} = 1\)</span>), an aggregate stop-loss layer protects retained claims between attachment ratio <span class="math inline">\(a\)</span> and exhaustion ratio <span class="math inline">\(b\)</span> (<span class="math inline">\(b &gt; a\)</span>) at rate-on-line <span class="math inline">\(r_{\text{rol}}\)</span>:</p>
 <p><span class="math display">\[
 P_t^{\text{SL}} = \mathbb{I}_{\text{SL}}\, r_{\text{rol}} (b - a) G_t^{\text{ret}}, \qquad R_t^{\text{SL}} = \mathbb{I}_{\text{SL}} \min\!\Big(\max\!\big(C_t^{\text{ret}} - a G_t^{\text{ret}},\, 0\big),\, (b - a) G_t^{\text{ret}}\Big).
 \]</span></p>
-<p>Net reinsurance outgo is <span class="math inline">\(P_t^{\text{RI}} = P_t^{\text{QS}} - K_t^{\text{QS}} + P_t^{\text{SL}}\)</span> and net incurred claims are <span class="math inline">\(C_t^{\text{net}} = C_t^{\text{gross}} - R_t^{\text{QS}} - R_t^{\text{SL}}\)</span>. Deducting cell-owner commission/binder fees <span class="math inline">\(K_t = c_{\text{comm}} G_t\)</span>, host-insurer fronting and administration fees <span class="math inline">\(F_t = f_{\text{front}} G_t + F_{\text{fixed}}\)</span>, and cell operating expenses <span class="math inline">\(X_t = e_{\text{exp}} G_t\)</span>, while crediting investment yield <span class="math inline">\(y\)</span> on opening cell assets <span class="math inline">\(A_{t-1} = E_{t-1} + V_{t-1}\)</span> (where <span class="math inline">\(E_0\)</span> is seed capital and <span class="math inline">\(V_0 = 0\)</span>), gives pre-tax cell profit:</p>
+<p>Net reinsurance outgo is then <span class="math inline">\(P_t^{\text{RI}} = P_t^{\text{QS}} - K_t^{\text{QS}} + P_t^{\text{SL}}\)</span> and net incurred claims are <span class="math inline">\(C_t^{\text{net}} = C_t^{\text{gross}} - R_t^{\text{QS}} - R_t^{\text{SL}}\)</span>. Deducting cell-owner binder/commission fees <span class="math inline">\(K_t = c_{\text{comm}} G_t\)</span>, host-insurer fronting and administration fees <span class="math inline">\(F_t = f_{\text{front}} G_t + F_{\text{fixed}}\)</span>, and cell operating expenses <span class="math inline">\(X_t = e_{\text{exp}} G_t\)</span>, and adding investment yield <span class="math inline">\(y\)</span> on opening cell assets <span class="math inline">\(A_{t-1} = E_{t-1} + V_{t-1}\)</span> (from seed capital <span class="math inline">\(E_0\)</span> and <span class="math inline">\(V_0 = 0\)</span>) produces pre-tax cell profit:</p>
 <p><span class="math display">\[
 \Pi_t = \underbrace{G_t - K_t - F_t - X_t - P_t^{\text{RI}} - C_t^{\text{net}}}_{\text{Underwriting result } U_t} + y(E_{t-1} + V_{t-1}).
 \]</span></p>
 </section>
 <section id="deficit-carry-forward-solvency-buffer-gate-and-capital-release" class="level3">
 <h3 class="anchored" data-anchor-id="deficit-carry-forward-solvency-buffer-gate-and-capital-release">Deficit carry-forward, solvency buffer gate and capital release</h3>
-<p>Let pre-funding cell equity be <span class="math inline">\(\tilde{E}_t = E_{t-1} + \Pi_t\)</span>. Because cell equity cannot remain negative on a licensed insurer’s balance sheet, any deficit below zero triggers an immediate host-insurer funding injection <span class="math inline">\(M_t = \max(0, -\tilde{E}_t)\)</span>. When the deficit carry-forward clause is active (<span class="math inline">\(\mathbb{I}_{\text{DCF}} = 1\)</span>), the outstanding deficit balance <span class="math inline">\(D_{t-1}\)</span> (<span class="math inline">\(D_0 = 0\)</span>) is recouped from positive profits before any profit share is tested:</p>
+<p>Because ring-fencing prevents surplus in one third-party cell from subsidising losses in another (Insurance Act 18 of 2017; FSI 4 ring-fenced fund rules), cell equity cannot sit below zero on the insurer’s statutory balance sheet. Writing pre-funding cell equity as <span class="math inline">\(\tilde{E}_t = E_{t-1} + \Pi_t\)</span>, any negative equity triggers an immediate host-insurer funding injection <span class="math inline">\(M_t = \max(0, -\tilde{E}_t)\)</span>. When a deficit carry-forward clause is in force (<span class="math inline">\(\mathbb{I}_{\text{DCF}} = 1\)</span>), the accumulated deficit <span class="math inline">\(D_{t-1}\)</span> (<span class="math inline">\(D_0 = 0\)</span>) takes first call on future profits before any dividend is tested:</p>
 <p><span class="math display">\[
 H_t = \mathbb{I}_{\text{DCF}} \min\!\big(\max(\Pi_t, 0),\, D_{t-1}\big), \qquad D_t = \mathbb{I}_{\text{DCF}}(D_{t-1} + M_t - H_t), \qquad E_t^{\text{pre}} = \tilde{E}_t + M_t - H_t.
 \]</span></p>
-<p>Closing net claims reserves are <span class="math inline">\(V_t = \theta_{\text{res}} C_t^{\text{net}}\)</span>. Illustrative required capital <span class="math inline">\(\operatorname{RC}_t\)</span> and target capital <span class="math inline">\(\operatorname{TC}_t\)</span> (incorporating management buffer <span class="math inline">\(\beta \ge 0\)</span>) follow an additive four-factor proxy across retained premium risk, reserve risk, reinsurance counterparty credit risk and gross operational risk:</p>
+<p>Closing net claims reserves are <span class="math inline">\(V_t = \theta_{\text{res}} C_t^{\text{net}}\)</span>. For clarity, required capital <span class="math inline">\(\operatorname{RC}_t\)</span> and buffered target capital <span class="math inline">\(\operatorname{TC}_t\)</span> (with management buffer <span class="math inline">\(\beta \ge 0\)</span>) are represented as an additive four-factor formula spanning retained premium risk, reserve risk, reinsurance counterparty credit exposure and operational volume:</p>
 <p><span class="math display">\[
 \operatorname{RC}_t = k_{\text{prem}} G_t^{\text{ret}} + k_{\text{res}} V_t + k_{\text{cred}} P_t^{\text{QS}} + k_{\text{op}} G_t, \qquad \operatorname{TC}_t = (1 + \beta)\operatorname{RC}_t.
 \]</span></p>
-<p>With owner profit-share rate <span class="math inline">\(\alpha \in [0, 1]\)</span>, offered dividend <span class="math inline">\(O_t = \alpha \max(\Pi_t - H_t, 0)\)</span> is gated by the chosen dividend rule:</p>
+<p>Given profit-share participation <span class="math inline">\(\alpha \in [0, 1]\)</span>, the notional dividend <span class="math inline">\(O_t = \alpha \max(\Pi_t - H_t, 0)\)</span> is released only to the extent permitted by the shareholder agreement’s solvency gate:</p>
 <p><span class="math display">\[
 \Delta_t = \mathbb{I}(D_t = 0) \cdot \begin{cases}
 \min\!\big(O_t,\, \max(0, E_t^{\text{pre}} - \operatorname{TC}_t)\big) &amp; \text{if rule is } \texttt{capital-test}, \\
@@ -642,7 +628,16 @@ H_t = \mathbb{I}_{\text{DCF}} \min\!\big(\max(\Pi_t, 0),\, D_{t-1}\big), \qquad 
 0 &amp; \text{if rule is } \texttt{retain-all}.
 \end{cases}
 \]</span></p>
-<p>Closing cell capital is <span class="math inline">\(E_t = E_t^{\text{pre}} - \Delta_t\)</span>, closing cell assets are <span class="math inline">\(A_t = E_t + V_t\)</span>, the year-end solvency ratio is <span class="math inline">\(E_t / \operatorname{RC}_t\)</span>, and required capital released in year <span class="math inline">\(t\)</span> is <span class="math inline">\(\max(0, \operatorname{RC}_{t-1} - \operatorname{RC}_t)\)</span> with <span class="math inline">\(\operatorname{RC}_0 = 0\)</span>. At horizon <span class="math inline">\(T\)</span>, the host insurer’s unrecovered retained shortfall is <span class="math inline">\(D_T\)</span> when <span class="math inline">\(\mathbb{I}_{\text{DCF}} = 1\)</span> and <span class="math inline">\(\sum_{t=1}^T M_t\)</span> when <span class="math inline">\(\mathbb{I}_{\text{DCF}} = 0\)</span>.</p>
+<p>Closing cell equity is <span class="math inline">\(E_t = E_t^{\text{pre}} - \Delta_t\)</span>, closing assets are <span class="math inline">\(A_t = E_t + V_t\)</span>, the year-end solvency ratio is <span class="math inline">\(E_t / \operatorname{RC}_t\)</span>, and required capital released when a book contracts or runs off is <span class="math inline">\(\max(0, \operatorname{RC}_{t-1} - \operatorname{RC}_t)\)</span> (with <span class="math inline">\(\operatorname{RC}_0 = 0\)</span>). Over the full horizon <span class="math inline">\(T\)</span>, the host insurer’s unrecovered retained shortfall equals <span class="math inline">\(D_T\)</span> when the carry-forward clause applies and <span class="math inline">\(\sum_{t=1}^T M_t\)</span> when it does not.</p>
+</section>
+<section id="sources-and-further-reading" class="level3">
+<h3 class="anchored" data-anchor-id="sources-and-further-reading">Sources and further reading</h3>
+<ul>
+<li>Republic of South Africa (2017), <em>Insurance Act 18 of 2017</em>; Prudential Authority &amp; Financial Sector Conduct Authority (2018), <em>Joint Communication 2 of 2018: Cell Captive Insurance</em> (<a href="https://www.resbank.co.za/content/dam/sarb/publications/prudential-authority/pa-joint-pa-and-fsca-communication/2018/8642/Joint-PA-and-FSCA-Communication-2-of-2018---Cell-captive-insurance--IA-.pdf">SARB PDF</a>), <em>Prudential Standard GOI 3.3 (Reinsurance and Other Forms of Risk Transfer by Insurers)</em>, and <em>Prudential Standard FSI 4 (Calculation of the SCR Using the Standardised Formula — Ring-fenced Funds)</em>.</li>
+<li>Box, G. E. P., Jenkins, G. M., Reinsel, G. C., and Ljung, G. M. (2015), <em>Time Series Analysis: Forecasting and Control</em> (5th ed.), Wiley, Chapter 3 (stationary AR(1) processes).</li>
+<li>Aitchison, J. and Brown, J. A. C. (1957), <em>The Lognormal Distribution</em>, Cambridge University Press; and Klugman, S. A., Panjer, H. H., and Willmot, G. E. (2019), <em>Loss Models: From Data to Decisions</em> (5th ed.), Wiley, Chapters 5 &amp; 8.</li>
+<li>Albrecher, H., Beirlant, J., and Teugels, J. L. (2017), <em>Reinsurance: Actuarial and Statistical Aspects</em>, Wiley, Chapters 1–2 (proportional quota-share and aggregate stop-loss treaties).</li>
+</ul>
 </section>
 </section>
 <section id="walkthrough-of-the-baseline-configuration" class="level2">
@@ -679,7 +674,7 @@ H_t = \mathbb{I}_{\text{DCF}} \min\!\big(\max(\Pi_t, 0),\, D_{t-1}\big), \qquad 
 <h2 class="anchored" data-anchor-id="synthetic-assumptions-scope-and-limitations">Synthetic assumptions, scope and limitations</h2>
 <p>This lab is an educational capital-structuring model built exclusively on <strong>synthetic parameters in ZAR</strong>. Keep four simplifications in mind when interpreting its outputs:</p>
 <ol type="1">
-<li><strong>Not official Prudential Authority SAM capital:</strong> Real South African cell captive valuations under the Insurance Act 18 of 2017 and the Prudential Standards (including GOI and FSI standards) compute Solvency Capital Requirements across non-life underwriting, catastrophe, market, credit and operational risk sub-modules aggregated via correlation matrices, with strict ring-fencing rules so surplus in one third-party cell cannot offset deficits in another cell or in the promoter cell. The four-factor linear formula used here is a transparent pedagogical proxy.</li>
+<li><strong>Not official Prudential Authority SAM capital:</strong> Real South African cell captive valuations under the Insurance Act 18 of 2017 and the Prudential Standards (including GOI and FSI standards) compute Solvency Capital Requirements across non-life underwriting, catastrophe, market, credit and operational risk sub-modules aggregated via correlation matrices, with strict ring-fencing rules so surplus in one third-party cell cannot offset deficits in another cell or in the promoter cell. The four-factor linear formula used here is a simplified approximation to keep capital movements transparent.</li>
 <li><strong>Pre-tax, annual discrete-time accounting:</strong> Corporate income tax (<code>27%</code>), dividend withholding tax, VAT on fees, unearned premium reserves, multi-year claims payment triangles and IBNR reserve development error are omitted so that every rand in the revenue waterfall reconciles visibly in a single annual table.</li>
 <li><strong>Persistence during deficit recovery:</strong> The simulation assumes the affinity programme continues writing its projected GWP volume after a deficit year. In commercial practice, severe deficits can trigger cancellation or lapse spikes, reducing the future profit stream available to repay a carry-forward balance.</li>
 <li><strong>Regulatory fee caps:</strong> Real South African non-life commission and binder fees are subject to statutory maximums and activity-based costing rules under the Short-term Insurance Regulations and Policyholder Protection Rules; the sliders allow wider ranges purely for sensitivity testing.</li>
