@@ -1,6 +1,6 @@
 [
   {
-    "listing": "/index.html",
+    "listing": "/research.html",
     "items": [
       "/research/claims-reinsurance-simulation/index.html",
       "/research/life-insurance-reserving/index.html",
@@ -8,7 +8,7 @@
     ]
   },
   {
-    "listing": "/research.html",
+    "listing": "/index.html",
     "items": [
       "/research/claims-reinsurance-simulation/index.html",
       "/research/life-insurance-reserving/index.html",

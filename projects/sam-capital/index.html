@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Aggregate synthetic stand-alone risk charges across two correlation levels, allocate diversified capital by Euler’s rule, stress correlation matrices and test tail dependence with Gaussian and Student-t copulas.">
+
+<title>SAM-style Capital Aggregation &amp; Diversification Lab – Ntando Sithole</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../assets/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-21123743289fb3b825fef2bd909a55d2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<script data-goatcounter="https://nsithole.goatcounter.com/count" async="" src="https://gc.zgo.at/count.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../../assets/sam-capital/style.css">
+<meta property="og:title" content="SAM-style Capital Aggregation &amp; Diversification Lab">
+<meta property="og:description" content="Aggregate synthetic stand-alone risk charges across two correlation levels, allocate diversified capital by Euler’s rule, stress correlation matrices and test tail dependence with Gaussian and Student-t copulas.">
+<meta property="og:image" content="https://ntandosithole.com/assets/profile-avatar-male-640.jpg">
+<meta property="og:site_name" content="Ntando Sithole">
+<meta property="og:image:alt" content="Male illustrated profile avatar of Ntando Sithole">
+<meta property="og:image:height" content="640">
+<meta property="og:image:width" content="640">
+<meta name="twitter:title" content="SAM-style Capital Aggregation &amp; Diversification Lab">
+<meta name="twitter:description" content="Aggregate synthetic stand-alone risk charges across two correlation levels, allocate diversified capital by Euler’s rule, stress correlation matrices and test tail dependence with Gaussian and Student-t copulas.">
+<meta name="twitter:image" content="https://ntandosithole.com/assets/profile-avatar-male-640.jpg">
+<meta name="twitter:image:alt" content="Male illustrated profile avatar of Ntando Sithole">
+<meta name="twitter:card" content="summary">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Ntando Sithole</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../resume.html"> 
+<span class="menu-text">Resume</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects/index.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../contact.html"> 
+<span class="menu-text">Contact</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content column-page" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<header class="sc-hero">
+  <p class="sc-kicker">Risk &amp; capital modelling · Synthetic illustrative data</p>
+  <h1>Aggregate capital. Interrogate diversification.</h1>
+  <p>Combine stand-alone one-year 99.5% risk charges across a two-level correlation hierarchy, attribute diversified capital back to sub-risks via Euler allocation, stress correlation matrices for crisis contagion and challenge the square-root formula with Gaussian and Student-t copula simulations.</p>
+  <div class="sc-facts">
+    <div><strong>4 modules · 15 sub-risks</strong><span>Two-level variance–covariance hierarchy</span></div>
+    <div><strong>99.5% 1-year VaR</strong><span>Synthetic R million (ZAR) balance sheet</span></div>
+    <div><strong>Gaussian &amp; t copulas</strong><span>Seeded Monte Carlo tail-dependence check</span></div>
+  </div>
+</header>
+<section id="sam-style-capital-aggregation-diversification-lab" class="level2">
+<h2 class="anchored" data-anchor-id="sam-style-capital-aggregation-diversification-lab">SAM-style Capital Aggregation &amp; Diversification Lab</h2>
+<p>Standard-formula solvency frameworks — including South Africa’s <strong>Solvency Assessment and Management (SAM)</strong> regime and Solvency II — measure each risk on a stand-alone one-year 99.5% Value-at-Risk basis and then aggregate those charges with correlation matrices. Diversification is typically the single largest credit on an insurer’s capital sheet, yet it rests on strong assumptions: linear correlations that remain valid in a 1-in-200-year event, positive semi-definite matrices, and elliptically behaved aggregate losses.</p>
+<p>This interactive lab builds a transparent, dependency-free capital aggregation and ORSA stress-testing workbench around a <strong>fictitious composite insurer</strong> reporting in <strong>South African rand (R million)</strong>. Every parameter can be edited live in the browser to see how capital requirements, marginal risk allocations and solvency cover respond.</p>
+<div class="sc-disclaimer" role="note">
+  <strong>Synthetic &amp; illustrative inputs only.</strong> All stand-alone capital charges, within-module and between-module correlation matrices, operational risk add-ons, loss-absorbing capacity rates and own-funds figures on this page are synthetic educational parameters for a fictitious insurer. None of these numbers is an official Prudential Authority (SARB) or FSCA SAM (FSI) regulatory calibration, market benchmark or company figure.
+</div>
+</section>
+<section id="configure-capital-own-funds-and-correlation-stress" class="level2">
+<h2 class="anchored" data-anchor-id="configure-capital-own-funds-and-correlation-stress">Configure capital, own funds and correlation stress</h2>
+<p>Adjust balance-sheet settings, apply a correlation stress across one or both levels of the hierarchy, or expand the editors below to modify individual stand-alone sub-risk charges and correlation entries.</p>
+<div class="sc-controls" aria-label="Balance-sheet and correlation stress controls">
+  <label for="sc-op">Operational add-on (R m)<input id="sc-op" type="number" min="0" step="10" inputmode="decimal"></label>
+  <label for="sc-lac">Loss-absorbing capacity (%)<input id="sc-lac" type="number" min="0" max="100" step="1" inputmode="decimal"></label>
+  <label for="sc-own">Eligible own funds (R m)<input id="sc-own" type="number" min="0" step="50" inputmode="decimal"></label>
+  <label for="sc-buffer">Management buffer (%)<input id="sc-buffer" type="number" min="0" max="200" step="5" inputmode="decimal"></label>
+  <label for="sc-stress-mode">Correlation stress mode<select id="sc-stress-mode"><option value="none">None (base correlations)</option><option value="scalar">Scale off-diagonals (× factor)</option><option value="uniform">Uniform correlation (all ρ)</option></select></label>
+  <label for="sc-stress-factor">Correlation scalar (×)<input id="sc-stress-factor" type="number" min="0" max="5" step="0.1" inputmode="decimal"></label>
+  <label for="sc-stress-rho">Uniform stress ρ<input id="sc-stress-rho" type="number" min="-1" max="1" step="0.05" inputmode="decimal"></label>
+  <label for="sc-stress-scope">Stress scope<select id="sc-stress-scope"><option value="both">Within &amp; between modules</option><option value="modules">Between modules only</option></select></label>
+</div>
+
+<details class="sc-details" open="">
+  <summary>Edit stand-alone 99.5% sub-risk charges (R million, synthetic)</summary>
+  <div id="sc-charges" class="sc-charges-grid"></div>
+</details>
+
+<details class="sc-details">
+  <summary>Edit base correlation matrices (between modules and within each module)</summary>
+  <p style="font-size:.83rem;color:#4f6371;margin:.2rem 0 .75rem">Edit upper-triangle entries in [−1, 1]; the lower triangle mirrors automatically. If an isolated edit makes a matrix non-positive-semi-definite, click <strong>Repair invalid correlation matrices</strong> below to shrink it minimally towards the identity matrix.</p>
+  <div id="sc-corr-editor"></div>
+</details>
+
+<div class="sc-buttonrow">
+  <button type="button" id="sc-reset" class="btn btn-outline-primary">Reset synthetic defaults</button>
+  <button type="button" id="sc-repair" class="btn btn-outline-secondary">Repair invalid correlation matrices</button>
+</div>
+
+<p id="sc-status" class="sc-status" role="status" aria-live="polite"></p>
+
+<div id="sc-outputs">
+  <div id="sc-metrics" class="sc-metrics" aria-label="Headline capital and solvency summary"></div>
+
+  <section class="sc-chart">
+    <h3 class="anchored">Solvency cover position &amp; management buffer</h3>
+    <p>Illustrative capital-appetite bands · red below 100% SCR · amber inside the management buffer · green at or above target</p>
+    <div id="sc-gauge" data-title="Solvency cover ratio against SCR and management buffer"></div>
+  </section>
+
+  <section class="sc-chart">
+    <h3 class="anchored">Capital aggregation waterfall</h3>
+    <p>From the undiversified sum of stand-alone sub-risk charges to Basic SCR (BSCR) and final SCR (R million, synthetic)</p>
+    <div id="sc-waterfall" data-title="Capital aggregation waterfall from stand-alone charges to SCR"></div>
+    <ul class="sc-legend">
+      <li><i style="background:#0d2742"></i>Subtotals (Sum, BSCR, SCR)</li>
+      <li><i style="background:#167f78"></i>Reductions (within/between diversification, LAC)</li>
+      <li><i style="background:#a8752a"></i>Undiversified operational add-on</li>
+    </ul>
+  </section>
+
+  <div class="sc-plots">
+    <section class="sc-chart">
+      <div class="sc-chart-head">
+        <h3 class="anchored">Stand-alone vs Euler diversified capital</h3>
+        <label class="sc-inline-control" for="sc-bar-level">Level<select id="sc-bar-level"><option value="modules">Risk modules</option><option value="risks">All sub-risks</option></select></label>
+      </div>
+      <p>Euler contributions allocate BSCR additively so individual bars sum exactly to BSCR</p>
+      <div id="sc-bars" data-title="Stand-alone vs Euler diversified capital contributions"></div>
+      <ul class="sc-legend">
+        <li><i style="background:#b9c9d4"></i>Stand-alone 99.5% charge</li>
+        <li><i style="background:#167f78"></i>Diversified contribution (plus operational add-on)</li>
+      </ul>
+    </section>
+
+    <section class="sc-chart">
+      <div class="sc-chart-head">
+        <h3 class="anchored">Effective correlation matrix</h3>
+        <label class="sc-inline-control" for="sc-heat-scope">Matrix<select id="sc-heat-scope"></select></label>
+      </div>
+      <p>Reflects any active correlation stress and automatic PSD shrinkage repair</p>
+      <div id="sc-heatmap" data-title="Effective correlation matrix heatmap"></div>
+      <details class="sc-details" style="margin:.75rem 0 0">
+        <summary>View effective correlation matrix as an accessible table</summary>
+        <div class="sc-scroll" role="region" tabindex="0" aria-label="Effective correlation matrix table">
+          <table id="sc-heat-table" class="sc-table"><thead><tr><th scope="col">Risk</th></tr></thead><tbody></tbody></table>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <h3 class="anchored">Module aggregation &amp; SCR reconciliation</h3>
+  <div class="sc-scroll" role="region" aria-label="Module aggregation and SCR reconciliation table" tabindex="0">
+    <table class="sc-table">
+      <caption>Two-level aggregation summary in R million (synthetic). Module Euler contributions sum exactly to BSCR before the operational add-on and loss-absorbing capacity adjustment.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Risk module / component</th>
+          <th scope="col">Sum of sub-risks</th>
+          <th scope="col">Module SCR</th>
+          <th scope="col">Within-module div.</th>
+          <th scope="col">Euler contribution</th>
+          <th scope="col">Share of BSCR</th>
+        </tr>
+      </thead>
+      <tbody id="sc-module-rows"></tbody>
+    </table>
+  </div>
+
+  <details class="sc-details" open="">
+    <summary>Sub-risk Euler allocations &amp; marginal capital sensitivities (15 sub-risks)</summary>
+    <div class="sc-scroll" role="region" aria-label="Sub-risk Euler capital allocation table" tabindex="0">
+      <table class="sc-table">
+        <caption>Two-level chain-rule Euler allocation to BSCR (synthetic, R million). Marginal sensitivity ∂BSCR/∂Sᵢ gives the R million change in BSCR per R1 m increase in a sub-risk's stand-alone charge.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Module · Sub-risk</th>
+            <th scope="col">Stand-alone charge</th>
+            <th scope="col">Euler BSCR contribution</th>
+            <th scope="col">Retained %</th>
+            <th scope="col">Marginal ∂BSCR / ∂Sᵢ</th>
+          </tr>
+        </thead>
+        <tbody id="sc-risk-rows"></tbody>
+      </table>
+    </div>
+  </details>
+
+  <h3 class="anchored">Diversification erosion under correlation contagion</h3>
+  <div class="sc-scroll" role="region" aria-label="Diversification erosion stress table" tabindex="0">
+    <table class="sc-table">
+      <caption>Sensitivity of BSCR, SCR, total diversification credit and solvency cover when correlations tighten toward comonotonicity (ρ = 1), holding stand-alone charges and own funds fixed (synthetic).</caption>
+      <thead>
+        <tr>
+          <th scope="col">Correlation scenario</th>
+          <th scope="col">BSCR</th>
+          <th scope="col">SCR</th>
+          <th scope="col">Diversification credit</th>
+          <th scope="col">Diversification %</th>
+          <th scope="col">Solvency cover</th>
+        </tr>
+      </thead>
+      <tbody id="sc-erosion-rows"></tbody>
+    </table>
+  </div>
+</div>
+</section>
+<section id="challenge-the-square-root-formula-gaussian-vs-student-t-copulas" class="level2">
+<h2 class="anchored" data-anchor-id="challenge-the-square-root-formula-gaussian-vs-student-t-copulas">Challenge the square-root formula: Gaussian vs Student-<em>t</em> copulas</h2>
+<p>The variance–covariance formula sees pairwise linear correlations <span class="math inline">\(\rho_{ij}\)</span> and nothing else. Run a seeded, common-random-numbers Monte Carlo experiment to compare the closed-form square-root charge against simulated 99.5% aggregate Value-at-Risk under a <strong>Gaussian copula</strong> (zero tail dependence) and a <strong>Student-<span class="math inline">\(t\)</span> copula</strong> (positive tail dependence with the exact same linear correlation matrix and calibrated 99.5% stand-alone marginals).</p>
+<div class="sc-controls" aria-label="Monte Carlo copula simulation controls">
+  <label for="sc-sim-scope">Simulation scope<select id="sc-sim-scope"></select></label>
+  <label for="sc-sim-count">Scenarios (N)<input id="sc-sim-count" type="number" min="1000" max="1000000" step="5000" inputmode="numeric"></label>
+  <label for="sc-sim-seed">PRNG seed<input id="sc-sim-seed" type="number" min="0" max="4294967295" step="1" inputmode="numeric"></label>
+  <label for="sc-sim-marginal">Marginal distribution<select id="sc-sim-marginal"><option value="normal">Normal (calibrated to 99.5%)</option><option value="lognormal">Shifted lognormal (skewed, mean 0)</option></select></label>
+  <label for="sc-sim-sigma">Lognormal σ<input id="sc-sim-sigma" type="number" min="0.05" max="2" step="0.05" inputmode="decimal"></label>
+  <label for="sc-sim-nu">Student-t degrees of freedom (ν)<input id="sc-sim-nu" type="number" min="1" max="50" step="0.5" inputmode="decimal"></label>
+</div>
+
+<div class="sc-buttonrow">
+  <button type="button" id="sc-run" class="btn btn-primary">Run simulation</button>
+  <button type="button" id="sc-cancel" class="btn btn-outline-secondary" hidden="">Cancel</button>
+  <progress id="sc-progress" max="1" value="0" hidden="">0%</progress>
+</div>
+
+<p id="sc-sim-status" class="sc-status" role="status" aria-live="polite"></p>
+<p id="sc-sim-stale" class="sc-stale-msg" role="status" aria-live="polite"></p>
+
+<div id="sc-sim-results">
+  <section class="sc-chart">
+    <h3 class="anchored">Simulated aggregate loss density &amp; 99.5% VaR markers</h3>
+    <p>Common random numbers across Gaussian and Student-t copulas · truncated at the 0.1st and 99.95th percentiles for display</p>
+    <div id="sc-histogram" data-title="Simulated aggregate loss distribution under Gaussian and Student-t copulas"></div>
+    <ul class="sc-legend">
+      <li><i style="background:rgba(66,91,121,0.45)"></i>Gaussian copula density</li>
+      <li><i style="background:#b14a53;height:.18rem"></i>Student-t copula outline</li>
+      <li><i style="background:#167f78;height:.18rem"></i>Formula 99.5% VaR (solid)</li>
+      <li><i style="background:#425b79;height:.18rem"></i>Gaussian 99.5% VaR (dashed)</li>
+      <li><i style="background:#b14a53;height:.18rem"></i>Student-t 99.5% VaR (dotted)</li>
+    </ul>
+  </section>
+
+  <div class="sc-note"><p id="sc-sim-note"></p></div>
+
+  <h3 class="anchored">Formula vs copula 99.5% VaR comparison</h3>
+  <div class="sc-scroll" role="region" aria-label="Copula VaR comparison table" tabindex="0">
+    <table class="sc-table">
+      <caption>Order-statistic 99.5% Value-at-Risk and asymptotic quantile standard errors from the seeded Monte Carlo sample (R million, synthetic).</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aggregation method</th>
+          <th scope="col">99.5% VaR</th>
+          <th scope="col">Gap vs formula</th>
+          <th scope="col">MC std. error</th>
+          <th scope="col">95% confidence interval</th>
+          <th scope="col">Gap (SE units)</th>
+        </tr>
+      </thead>
+      <tbody id="sc-sim-rows"></tbody>
+    </table>
+  </div>
+
+  <details class="sc-details">
+    <summary>Pairwise upper-tail dependence coefficients (λᵤ) for the simulated scope</summary>
+    <div class="sc-scroll" role="region" aria-label="Pairwise tail dependence table" tabindex="0">
+      <table class="sc-table">
+        <caption>Asymptotic upper-tail dependence λᵤ = lim P(U₂ &gt; u | U₁ &gt; u) as u → 1⁻ for each pair of risks under the selected Student-t degrees of freedom ν versus the Gaussian copula.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Risk pair</th>
+            <th scope="col">Linear correlation ρ</th>
+            <th scope="col">Student-t tail dependence λᵤ</th>
+            <th scope="col">Gaussian tail dependence λᵤ</th>
+          </tr>
+        </thead>
+        <tbody id="sc-tail-rows"></tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<div class="sc-buttonrow">
+  <button type="button" id="sc-download-csv" class="btn btn-primary">Download capital contributions CSV</button>
+  <button type="button" id="sc-download-json" class="btn btn-outline-primary">Download aggregation &amp; simulation JSON</button>
+</div>
+<noscript>The interactive lab requires JavaScript. The baseline synthetic figures, mathematical formulation and caveats are set out in full below.</noscript>
+</section>
+<section id="the-actuarial-mathematics-behind-the-lab" class="level2">
+<h2 class="anchored" data-anchor-id="the-actuarial-mathematics-behind-the-lab">The actuarial mathematics behind the lab</h2>
+<section id="two-level-variancecovariance-aggregation" class="level3">
+<h3 class="anchored" data-anchor-id="two-level-variancecovariance-aggregation">1. Two-level variance–covariance aggregation</h3>
+<p>Let module <span class="math inline">\(m \in \{1, \dots, M\}\)</span> contain stand-alone sub-risk capital charges <span class="math inline">\(\mathbf{s}_m = (S_{m,1}, \dots, S_{m,K_m})^\top \ge \mathbf{0}\)</span> and symmetric within-module correlation matrix <span class="math inline">\(\mathbf{R}_m\)</span>. Each module charge <span class="math inline">\(S_m\)</span> and the resulting Basic Solvency Capital Requirement (<span class="math inline">\(\text{BSCR}\)</span>) are aggregated by nested quadratic forms:</p>
+<p><span class="math display">\[
+S_m = \sqrt{\sum_{r=1}^{K_m}\sum_{s=1}^{K_m} R^{(m)}_{rs}\, S_{m,r}\, S_{m,s}} = \sqrt{\mathbf{s}_m^\top \mathbf{R}_m \mathbf{s}_m}, \qquad
+\text{BSCR} = \sqrt{\sum_{i=1}^{M}\sum_{j=1}^{M} \rho_{ij}\, S_i\, S_j} = \sqrt{\mathbf{S}^\top \boldsymbol{\rho}\, \mathbf{S}}.
+\]</span></p>
+<p>Adding the undiversified operational risk charge <span class="math inline">\(S_{\text{op}}\)</span> and applying a simplified proportional loss-absorbing capacity rate <span class="math inline">\(\gamma_{\text{LAC}} \in [0, 1]\)</span> gives total required capital:</p>
+<p><span class="math display">\[
+\text{SCR} = (1 - \gamma_{\text{LAC}})\bigl(\text{BSCR} + S_{\text{op}}\bigr).
+\]</span></p>
+<p>Whenever <span class="math inline">\(\mathbf{R}_m\)</span> and <span class="math inline">\(\boldsymbol{\rho}\)</span> are valid correlation matrices, subadditivity holds at both levels: <span class="math inline">\(\text{BSCR} \le \sum_m S_m \le \sum_{m,r} S_{m,r}\)</span>, splitting total diversification credit cleanly into <strong>within-module</strong> (<span class="math inline">\(\sum_{m,r} S_{m,r} - \sum_m S_m\)</span>) and <strong>between-module</strong> (<span class="math inline">\(\sum_m S_m - \text{BSCR}\)</span>) components.</p>
+</section>
+<section id="euler-marginal-capital-allocation" class="level3">
+<h3 class="anchored" data-anchor-id="euler-marginal-capital-allocation">2. Euler marginal capital allocation</h3>
+<p>Because <span class="math inline">\(\text{BSCR}(\mathbf{S}) = \sqrt{\mathbf{S}^\top \boldsymbol{\rho}\, \mathbf{S}}\)</span> is positive homogeneous of degree one — scaling every charge by <span class="math inline">\(k &gt; 0\)</span> scales <span class="math inline">\(\text{BSCR}\)</span> by <span class="math inline">\(k\)</span> — Euler’s homogeneous function theorem decomposes diversified capital without arbitrary residual adjustments:</p>
+<p><span class="math display">\[
+C_i = S_i \frac{\partial \text{BSCR}}{\partial S_i} = \frac{S_i (\boldsymbol{\rho}\mathbf{S})_i}{\text{BSCR}}, \qquad \sum_{i=1}^{M} C_i = \text{BSCR}.
+\]</span></p>
+<p>Applying the chain rule through the two-level hierarchy yields exact sub-risk contributions <span class="math inline">\(C_{m,r}\)</span> that reconcile simultaneously to their parent module’s allocated capital and to <span class="math inline">\(\text{BSCR}\)</span>:</p>
+<p><span class="math display">\[
+\frac{\partial \text{BSCR}}{\partial S_{m,r}} = \frac{\partial \text{BSCR}}{\partial S_m}\cdot\frac{\partial S_m}{\partial S_{m,r}} = \frac{(\boldsymbol{\rho}\mathbf{S})_m}{\text{BSCR}}\cdot\frac{(\mathbf{R}_m\mathbf{s}_m)_r}{S_m}, \qquad
+C_{m,r} = S_{m,r}\frac{\partial \text{BSCR}}{\partial S_{m,r}} = C_m \frac{C^{(m)}_{m,r}}{S_m}.
+\]</span></p>
+<p>Euler allocation rewards natural hedges: a sub-risk that has low or negative correlation with the dominant balance-sheet exposures carries a small marginal derivative <span class="math inline">\(\partial \text{BSCR}/\partial S_{m,r}\)</span> and retains a smaller share of its stand-alone charge.</p>
+</section>
+<section id="positive-semi-definiteness-and-shrinkage-repair" class="level3">
+<h3 class="anchored" data-anchor-id="positive-semi-definiteness-and-shrinkage-repair">3. Positive semi-definiteness and shrinkage repair</h3>
+<p>A candidate matrix <span class="math inline">\(\boldsymbol{\rho}\)</span> is a valid correlation matrix if and only if it is symmetric, has unit diagonal (<span class="math inline">\(\rho_{ii} = 1\)</span>), entries in <span class="math inline">\([-1, 1]\)</span>, and is <strong>positive semi-definite (PSD)</strong> (<span class="math inline">\(\mathbf{x}^\top \boldsymbol{\rho}\, \mathbf{x} \ge 0\)</span> for all <span class="math inline">\(\mathbf{x} \in \mathbb{R}^M\)</span>). Editing an off-diagonal correlation in isolation — or multiplying off-diagonals by a stress scalar and clamping at <span class="math inline">\(\pm 1\)</span> — can violate transitivity (for instance, A strongly positively correlated with B and C while B and C are strongly negatively correlated), producing a negative pivot during Cholesky factorisation.</p>
+<p>When a matrix fails the PSD test, the lab repairs it via convex shrinkage towards the <span class="math inline">\(M \times M\)</span> identity matrix <span class="math inline">\(\mathbf{I}\)</span>:</p>
+<p><span class="math display">\[
+\boldsymbol{\rho}'(\lambda) = (1 - \lambda)\boldsymbol{\rho} + \lambda \mathbf{I}, \qquad \lambda \in [0, 1].
+\]</span></p>
+<p>If <span class="math inline">\(\boldsymbol{\rho}\)</span> has minimum eigenvalue <span class="math inline">\(\mu_{\min} &lt; 0\)</span>, the eigenvalues of <span class="math inline">\(\boldsymbol{\rho}'(\lambda)\)</span> are <span class="math inline">\((1 - \lambda)\mu_k + \lambda\)</span>, so the smallest shrinkage weight restoring positive semi-definiteness is <span class="math inline">\(\lambda^\star = -\mu_{\min}/(1 - \mu_{\min})\)</span>, located here to numerical precision by bisection on the Cholesky check.</p>
+</section>
+<section id="copula-tail-dependence-vs-the-square-root-formula" class="level3">
+<h3 class="anchored" data-anchor-id="copula-tail-dependence-vs-the-square-root-formula">4. Copula tail dependence vs the square-root formula</h3>
+<p>Suppose each risk loss <span class="math inline">\(X_i\)</span> has mean zero and calibrated 99.5% Value-at-Risk <span class="math inline">\(\operatorname{VaR}_p(X_i) = S_i\)</span> at <span class="math inline">\(p = 0.995\)</span> (<span class="math inline">\(z_p = \Phi^{-1}(0.995) \approx 2.5758\)</span>). If <span class="math inline">\(X_i = (S_i / z_p) Y_i\)</span> with <span class="math inline">\(\mathbf{Y} \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\rho})\)</span>, then <span class="math inline">\(\sum_i X_i \sim \mathcal{N}(0, \mathbf{S}^\top \boldsymbol{\rho}\, \mathbf{S} / z_p^2)\)</span> and <span class="math inline">\(\operatorname{VaR}_p(\sum_i X_i) = \sqrt{\mathbf{S}^\top \boldsymbol{\rho}\, \mathbf{S}}\)</span> <strong>holds exactly</strong>. Two real-world features break that equivalence:</p>
+<ol type="1">
+<li><strong>Upper-tail dependence (<span class="math inline">\(\lambda_U &gt; 0\)</span>).</strong> Under a bivariate Gaussian copula with <span class="math inline">\(|\rho| &lt; 1\)</span>, extreme co-movements vanish asymptotically in the far tail (<span class="math inline">\(\lambda_U = 0\)</span>). Under a Student-<span class="math inline">\(t\)</span> copula with <span class="math inline">\(\nu\)</span> degrees of freedom — simulated by dividing correlated normals <span class="math inline">\(Y_i = (\mathbf{L}\boldsymbol{\varepsilon})_i\)</span> by a shared radial shock <span class="math inline">\(\sqrt{W/\nu}\)</span> (<span class="math inline">\(W \sim \chi^2_\nu\)</span>) and mapping <span class="math inline">\(Z_i = \Phi^{-1}(F_\nu(T_i))\)</span> back to preserve the exact marginal distribution of every risk — joint extremes occur with asymptotic probability <span class="math display">\[
+\lambda_U = \lim_{u \to 1^-} \Pr(U_2 &gt; u \mid U_1 &gt; u) = 2\,F_{\nu + 1}\!\left(-\sqrt{\frac{(\nu + 1)(1 - \rho)}{1 + \rho}}\right) &gt; 0,
+\]</span> inflating aggregate 99.5% VaR without changing any pairwise linear correlation or any stand-alone 99.5% risk charge.</li>
+<li><strong>Marginal skewness.</strong> Even under a Gaussian copula, skewed marginal loss distributions — modelled here via shifted mean-zero lognormals <span class="math inline">\(X_i = k_i(\exp(\sigma Z_i - \sigma^2/2) - 1)\)</span> calibrated so <span class="math inline">\(\operatorname{VaR}_{0.995}(X_i) = S_i\)</span> — are not closed under addition, so aggregate 99.5% VaR diverges from the normal-calibrated square-root rule.</li>
+</ol>
+</section>
+</section>
+<section id="walkthrough-of-the-default-synthetic-baseline" class="level2">
+<h2 class="anchored" data-anchor-id="walkthrough-of-the-default-synthetic-baseline">Walkthrough of the default synthetic baseline</h2>
+<p>Under the default synthetic configuration (no correlation stress, <span class="math inline">\(\gamma_{\text{LAC}} = 0\%\)</span>, operational add-on <strong>R350 m</strong>), the <strong>15 stand-alone sub-risk charges sum to R7,120 m</strong>: Market risk <strong>R3,350 m</strong>, Life underwriting <strong>R2,200 m</strong>, Non-life underwriting <strong>R1,200 m</strong> and Counterparty default <strong>R370 m</strong>.</p>
+<ul>
+<li><strong>Two-level diversification:</strong> Within-module aggregation reduces the four modules to <strong>R2,591 m</strong> (<code>2,590.66</code>), <strong>R1,310 m</strong> (<code>1,310.06</code>), <strong>R980 m</strong> (<code>979.80</code>) and <strong>R303 m</strong> (<code>303.15</code>), saving <strong>R1,936 m</strong> (<code>1,936.34</code>) of within-module diversification. Aggregating those four module SCRs (<strong>R5,184 m</strong> combined) across the between-module matrix removes a further <strong>R1,532 m</strong> (<code>1,532.08</code>), yielding a <strong>BSCR of R3,652 m</strong> (<code>3,651.58</code>). Total diversification is <strong>R3,468 m</strong> (<code>3,468.42</code>), or <strong>48.7%</strong> of the undiversified stand-alone sum.</li>
+<li><strong>Total SCR &amp; solvency cover:</strong> Adding the undiversified <strong>R350 m</strong> operational charge produces <strong>SCR = R4,002 m</strong> (<code>4,001.58</code>). Against <strong>R6,000 m</strong> of eligible own funds and a <strong>30%</strong> management buffer (buffered target <strong>R5,202 m</strong>), the solvency cover ratio is <strong>150%</strong> (<code>149.9%</code>), leaving a surplus of <strong>R1,998 m</strong> over SCR (<strong>+R798 m</strong> above the buffered target, in the <strong>green</strong> band).</li>
+<li><strong>Euler risk attribution:</strong> Market risk accounts for <strong>62.9%</strong> of BSCR (<strong>R2,298 m</strong>), led by Equity (<strong>R1,242 m</strong> diversified from R1,500 m, retaining <strong>83%</strong> with marginal <span class="math inline">\(\partial\text{BSCR}/\partial S_{\text{eq}} = 0.828\)</span>). By contrast, Longevity (negatively correlated at <span class="math inline">\(-0.25\)</span> with Mortality inside a smaller module) retains just <strong>18%</strong> of its R300 m stand-alone charge (<strong>R54 m</strong>, marginal <code>0.181</code>).</li>
+<li><strong>Correlation contagion &amp; copula check:</strong> Forcing all correlations to <span class="math inline">\(\rho = 0.75\)</span> across both levels erodes diversification from <strong>48.7%</strong> to <strong>16.7%</strong>, lifting SCR to <strong>R6,278 m</strong> and pushing solvency cover down to <strong>96%</strong> (below SCR). Running the default <strong>50,000-scenario</strong> BSCR simulation (<code>seed = 20240601</code>, normal marginals) gives a Gaussian-copula 99.5% VaR of <strong>R3,661 m</strong> (<code>+0.25%</code>, or <code>0.3</code> standard errors from the <strong>R3,652 m</strong> formula), whereas a Student-<span class="math inline">\(t\)</span> copula with <span class="math inline">\(\nu = 4\)</span> (<span class="math inline">\(\lambda_U = 14.4\%\)</span> at <span class="math inline">\(\rho = 0.25\)</span> and <span class="math inline">\(25.3\%\)</span> at <span class="math inline">\(\rho = 0.50\)</span>) lifts 99.5% VaR to <strong>R3,993 m</strong> (<code>+9.34%</code> above the formula, or <code>7.3</code> standard errors).</li>
+</ul>
+</section>
+<section id="capital-management-orsa-applications" class="level2">
+<h2 class="anchored" data-anchor-id="capital-management-orsa-applications">Capital management &amp; ORSA applications</h2>
+<div class="sc-steps">
+  <article>
+    <h3 class="anchored">1. Attribute capital to business lines</h3>
+    <p>Use Euler contributions and marginal derivatives ∂BSCR/∂Sᵢ to price capital consumption in RoRAC hurdles, new-business repricing and asset-allocation trade-offs without arbitrary pro-rata scaling.</p>
+  </article>
+  <article>
+    <h3 class="anchored">2. Quantify diversification erosion in the ORSA</h3>
+    <p>In systemic crises, equity falls, credit spreads widen and lapse spikes arrive together. Uniform and scalar correlation stresses show how quickly management buffers are consumed when diversification evaporates.</p>
+  </article>
+  <article>
+    <h3 class="anchored">3. Test standard-formula appropriateness</h3>
+    <p>An Own Risk and Solvency Assessment must evaluate where a standard variance–covariance formula under- or over-states risk. Comparing Gaussian and Student-t copulas isolates the unmodelled cost of tail dependence.</p>
+  </article>
+  <article>
+    <h3 class="anchored">4. Govern ad-hoc correlation judgements</h3>
+    <p>Expert-elicited correlation matrices frequently violate positive semi-definiteness. Cholesky diagnostics and minimum-λ identity shrinkage make consistency repairs explicit, auditable and reproducible.</p>
+  </article>
+</div>
+</section>
+<section id="synthetic-data-simplifications-and-limitations" class="level2">
+<h2 class="anchored" data-anchor-id="synthetic-data-simplifications-and-limitations">Synthetic data, simplifications and limitations</h2>
+<p>This lab is an <strong>educational actuarial demonstration</strong> built entirely on synthetic numbers. Keep the following simplifications in mind when interpreting results:</p>
+<ul>
+<li><strong>Not regulatory SAM / FSI advice or calibration:</strong> Real Prudential Authority FSI standards include sub-module nuances (such as interest-rate up/down directional selection, equity symmetric adjustments, dynamic lapse rules, catastrophe scenario footprints, counterparty Type 1 vs Type 2 formulas and ring-fenced participation treatments) that are intentionally omitted here in favour of user-editable stand-alone charges.</li>
+<li><strong>Simplified LAC &amp; operational risk:</strong> Loss-absorbing capacity of technical provisions and deferred taxes is represented by a single proportional slider <span class="math inline">\(\gamma_{\text{LAC}}\)</span> rather than re-valuing discretionary bonus reductions and recoverable tax assets under each stressed scenario. Operational risk is treated as a flat R million input rather than a premium/provision/BSCR-capped formula.</li>
+<li><strong>Static marginals in copula checks:</strong> The Monte Carlo engine calibrates zero-mean normal or shifted-lognormal marginals so each risk’s 99.5% quantile matches its stand-alone charge. Full internal models simulate underlying risk drivers (yield curves, equity indices, mortality tables, claim severities) and re-price liabilities non-linearly across the balance sheet.</li>
+<li><strong>Reproducibility:</strong> The simulation uses a deterministic 32-bit <code>mulberry32</code> PRNG with Box–Muller normals, Marsaglia–Tsang gamma/chi-square variates and common random numbers across Gaussian and Student-<span class="math inline">\(t\)</span> copulas, verified by automated tests (<code>node --test tests/sam-capital.test.mjs</code>).</li>
+</ul>
+<p><a href="../../projects/index.html">More projects</a> · <a href="../../index.html">Back to the portfolio</a></p>
+<script src="../../assets/sam-capital/data.js"></script>
+<script src="../../assets/sam-capital/model.js"></script>
+<script src="../../assets/sam-capital/ui.js"></script>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script>
+  (function () {
+    // Skip link: first focusable element on every page.
+    var main = document.getElementById("quarto-document-content");
+    if (main) {
+      if (!main.hasAttribute("tabindex")) {
+        main.setAttribute("tabindex", "-1");
+      }
+      var skip = document.createElement("a");
+      skip.className = "skip-link";
+      skip.href = "#quarto-document-content";
+      skip.textContent = "Skip to main content";
+      skip.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        main.scrollIntoView();
+        main.focus({ preventScroll: true });
+      });
+      var header = document.getElementById("quarto-header");
+      var container = header || document.body;
+      container.insertBefore(skip, container.firstChild);
+    }
+
+    // Keyboard access to horizontally scrollable tables, code and equations.
+    var selector = ".cell-output-display, div.sourceCode, mjx-container[display='true']";
+    function update() {
+      document.querySelectorAll(selector).forEach(function (el) {
+        var scrollable = el.scrollWidth > el.clientWidth + 1;
+        if (scrollable && !el.hasAttribute("tabindex")) {
+          el.setAttribute("tabindex", "0");
+          el.setAttribute("data-scroll-region", "");
+        } else if (!scrollable && el.hasAttribute("data-scroll-region")) {
+          el.removeAttribute("tabindex");
+          el.removeAttribute("data-scroll-region");
+        }
+      });
+    }
+    var timer;
+    function schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(update, 150);
+    }
+    window.addEventListener("load", function () {
+      update();
+      if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+        window.MathJax.startup.promise.then(update);
+      }
+    });
+    window.addEventListener("resize", schedule);
+  })();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("^(?:https?://(?:www\.)?ntandosithole\.(?:com|github\.io)|https?://(?:localhost|127\.0\.0\.1)(?::[0-9]+)?/|file:)");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Ntando Sithole</p>
+</div>   
+    <div class="nav-footer-center">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/ntandwenhle-sithole-b06896169/">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="../../contact.html">
+<p>Contact</p>
+</a>
+  </li>  
+</ul>
+    </div>
+    <div class="nav-footer-right">
+<p>Built with Quarto</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
