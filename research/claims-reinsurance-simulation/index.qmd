@@ -54,24 +54,18 @@ stochastic simulation in R** to demonstrate:
 
 ### Collective Risk Model (Gross of Reinsurance)
 
-Let $N$ denote the number of claims occurring in a one-year policy period and
-$X_1, X_2, \dots, X_N$ denote the individual ground-up claim severities. Under
-the standard collective risk model:
+To separate how often claims arrive from how large each claim turns out to be, general-insurance risk theory models annual aggregate losses using the classical collective risk framework introduced by **Lundberg (1903)** and **Cramér (1930)**. Let $N$ represent the claim count over a one-year policy period and $X_1, X_2, \dots, X_N$ the individual ground-up claim severities:
 
 1. $N \sim \text{Poisson}(\lambda)$, with $\operatorname{E}[N] = \operatorname{Var}(N) = \lambda$;
-2. $X_1, X_2, \dots$ are independent and identically distributed positive random
-   variables, independent of $N$; and
-3. the gross annual aggregate portfolio loss is
+2. $X_1, X_2, \dots$ are independent and identically distributed positive random variables, independent of $N$; and
+3. total gross annual loss equals their random sum:
 
 $$
 S_{\text{gross}} = \sum_{i=1}^{N} X_i,
 \qquad \text{with } S_{\text{gross}} = 0 \text{ when } N = 0.
 $$
 
-When individual claim severities follow a two-parameter Lognormal distribution,
-$\ln X_i \sim \mathcal{N}(\mu, \sigma^2)$, the untamed k-th raw moment is
-$\operatorname{E}[X^k] = \exp\!\left(k\mu + \tfrac{1}{2}k^2\sigma^2\right)$. By
-Wald's identities for a compound Poisson process,
+When claim sizes follow a two-parameter Lognormal distribution, $\ln X_i \sim \mathcal{N}(\mu, \sigma^2)$, the uncapped $k$-th raw moment is $\operatorname{E}[X^k] = \exp\!\left(k\mu + \tfrac{1}{2}k^2\sigma^2\right)$. Applying **Wald's (1944)** random-sum identities gives exact expressions for the gross annual mean and variance (Klugman, Panjer and Willmot, 2019, Ch. 9):
 
 $$
 \operatorname{E}[S_{\text{gross}}] = \lambda \operatorname{E}[X],
@@ -81,9 +75,7 @@ $$
 
 ### Individual Excess of Loss (XoL) Treaty at Retention $M$
 
-Under an unlimited per-risk Excess of Loss treaty with attachment (retention)
-point $M > 0$, each ground-up claim $X_i$ is partitioned into two orthogonal
-layers:
+Under an unlimited per-risk Excess of Loss treaty attaching at retention $M > 0$, each claim $X_i$ splits at the cap into a retained layer and a ceded layer (Albrecher, Beirlant and Teugels, 2017, Ch. 1):
 
 $$
 Y_i = \min(X_i, M) \quad \text{(Retained by the insurer / cell)},
@@ -93,8 +85,7 @@ $$
 Z_i = \max(X_i - M, 0) \quad \text{(Ceded to the XoL reinsurer)},
 $$
 
-such that $X_i = Y_i + Z_i$ holds identically for every claim. The net retained
-and ceded annual aggregate losses are therefore
+so $X_i = Y_i + Z_i$ for every claim. Across the year, net retained and ceded aggregate losses are
 
 $$
 S_{\text{net}}(M) = \sum_{i=1}^{N} \min(X_i, M),
@@ -102,8 +93,7 @@ S_{\text{net}}(M) = \sum_{i=1}^{N} \min(X_i, M),
 S_{\text{ceded}}(M) = \sum_{i=1}^{N} \max(X_i - M, 0).
 $$
 
-For $X \sim \text{Lognormal}(\mu, \sigma^2)$, the limited expected value
-$\operatorname{E}[\min(X, M)]$ admits the exact closed-form expression:
+For $X \sim \text{Lognormal}(\mu, \sigma^2)$, the limited expected value $\operatorname{E}[\min(X, M)]$ and second limited moment admit exact closed-form expressions (Klugman, Panjer and Willmot, 2019, Ch. 5 & Appendix A):
 
 $$
 \operatorname{E}[Y] = \operatorname{E}[\min(X, M)]
@@ -112,7 +102,7 @@ $$
   + M\left[1 - \Phi\!\left(\frac{\ln M - \mu}{\sigma}\right)\right],
 $$
 
-and the second retained raw moment is
+and
 
 $$
 \operatorname{E}[Y^2] = \operatorname{E}[\min(X, M)^2]
@@ -121,11 +111,7 @@ $$
   + M^2\left[1 - \Phi\!\left(\frac{\ln M - \mu}{\sigma}\right)\right],
 $$
 
-where $\Phi(\cdot)$ is the standard normal cumulative distribution function.
-While these expressions give exact means and variances for $S_{\text{net}}(M)$,
-evaluating high quantiles such as the **99.5% Value-at-Risk ($\text{VaR}_{0.995}$)**
-and **99% Tail Value-at-Risk ($\text{TVaR}_{0.99}$)** requires numerical
-approximation or Monte Carlo simulation.
+where $\Phi(\cdot)$ is the standard normal cumulative distribution function. While those formulas pin down exact moments for $S_{\text{net}}(M)$, extreme tail risk metrics — particularly the **99.5% Value-at-Risk ($\text{VaR}_{0.995}$)** corresponding to the one-year 1-in-200 solvency benchmark under South Africa's **Prudential Standard FSI 4** (Prudential Authority, 2018) and the **99% Tail Value-at-Risk ($\text{TVaR}_{0.99}$)** — require numerical evaluation or Monte Carlo simulation.
 
 ---
 
@@ -458,10 +444,17 @@ features required in production reinsurance pricing and SAM capital models:
   $\lambda$ ignores latent catastrophe clustering or inflation shock; replacing
   Poisson with a Negative Binomial (Poisson–Gamma mixture) introduces contagious
   frequency volatility.
-- **Claims Inflation and Settlement Delays (IBNR):** Long-tailed classes require
-  projecting inflation between occurrence and settlement, as inflation erodes
-  the real value of a fixed nominal retention $M$ over time (the *leveraged
-  inflation* effect on XoL layers).
+- **Claims Inflation and Settlement Delays (IBNR):** Long-tailed classes require projecting inflation between occurrence and
+  settlement, as inflation erodes the real value of a fixed nominal retention
+  $M$ over time (the *leveraged inflation* effect on XoL layers).
+
+## References
+
+- Lundberg, F. (1903), *Approximerad framställning af sannolikhetsfunktionen. Återförsäkring af kollektivrisker*, Almqvist & Wiksell, Uppsala; and Cramér, H. (1930), *On the Mathematical Theory of Risk*, Skandia Jubilee Volume, Stockholm.
+- Wald, A. (1944), "On cumulative sums of random variables", *The Annals of Mathematical Statistics*, 15(3), 283–296.
+- Klugman, S. A., Panjer, H. H., and Willmot, G. E. (2019), *Loss Models: From Data to Decisions* (5th ed.), Wiley, Chapters 5, 9 & Appendix A (Lognormal limited expected values and compound Poisson moments).
+- Albrecher, H., Beirlant, J., and Teugels, J. L. (2017), *Reinsurance: Actuarial and Statistical Aspects*, Wiley, Chapter 1 (Excess of Loss reinsurance structures).
+- Prudential Authority, South African Reserve Bank (2018), *Financial Soundness Standards for Insurers: FSI 4 — Calculation of the SCR Using the Standardised Formula* (99.5% one-year VaR solvency calibration).
 
 ```{=html}
 <script src="../../assets/automation/reinsurance-sim.js"></script>

@@ -5,6 +5,7 @@ image: ../../assets/portfolio/frontier.png
 image-alt: "Efficient frontier estimated from real monthly US industry returns"
 page-layout: full
 toc: false
+html-table-processing: none
 css: ../../assets/portfolio/style.css
 ---
 
@@ -74,34 +75,31 @@ performance comparison, not the estimated frontier or selected weights.
 
 ## The theory behind the result
 
-For portfolio weights $w$, estimated annual arithmetic returns $\mu$ and
-annual covariance matrix $\Sigma$:
+In **Markowitz's (1952)** portfolio selection framework, a portfolio with weights $w$, estimated annual arithmetic returns $\mu$ and annual covariance matrix $\Sigma$ has expected return and volatility:
 
 $$
 \mu_p=w^\top\mu, \qquad \sigma_p=\sqrt{w^\top\Sigma w}.
 $$
 
-For each feasible target return $r$, minimise $w^\top\Sigma w$ subject to
-$w^\top\mu=r$, $\sum_i w_i=1$ and $0\leq w_i\leq c$, where $c$ is the
-chosen industry cap. The **efficient frontier** is the branch above the
-return of the global minimum-variance portfolio: no feasible portfolio on
-that branch offers the same return with lower variance.
+For each feasible target return $r$, the optimiser minimises $w^\top\Sigma w$ subject to $w^\top\mu=r$, $\sum_i w_i=1$ and $0\leq w_i\leq c$, where $c$ is the chosen industry cap. As **Merton (1972)** showed analytically for the unconstrained frontier, the **efficient frontier** is the upper branch sitting above the return of the global minimum-variance portfolio: no feasible portfolio on that branch offers the same expected return with lower variance. Notice also why upper concentration bounds $w_i \le c$ matter outside textbook examples: **Jagannathan and Ma (2003)** prove that imposing non-negativity and maximum-weight constraints acts like shrinking extreme sample covariance entries, damping out-of-sample estimation error.
 
-The default selection maximises
+The default selection maximises the reward-to-variability ratio introduced by **Sharpe (1966, 1994)**:
 
 $$
 \operatorname{Sharpe}(w)=\frac{w^\top\mu-r_f}{\sqrt{w^\top\Sigma w}}.
 $$
 
-The cash rate $r_f$ is a comparison rate, not a sixth asset. The model stays
-fully invested in equities and permits neither borrowing nor short selling.
-The minimum-variance alternative chooses the smallest estimated volatility
-without requiring an investor's return forecast.
+The cash rate $r_f$ is a comparison rate, not a sixth asset. The model stays fully invested in equities and permits neither borrowing nor short selling. The minimum-variance alternative chooses the smallest estimated volatility without relying on noisy sample mean returns.
 
-The estimates use $\mu=12\bar r$ and $\Sigma=12S$, with $S$ the sample monthly
-covariance matrix using denominator $n-1$. These are annualised arithmetic
-estimates; they are **not CAGR**. Square-root-of-time scaling assumes the
-monthly covariance is representative and ignores serial dependence.
+The inputs use $\mu=12\bar r$ and $\Sigma=12S$, with $S$ the sample monthly covariance matrix using denominator $n-1$. These are annualised arithmetic estimates; they are **not CAGR**. Square-root-of-time scaling assumes the monthly covariance is representative and ignores serial dependence.
+
+### Sources and further reading
+
+- Markowitz, H. (1952), "Portfolio selection", *The Journal of Finance*, 7(1), 77–91.
+- Merton, R. C. (1972), "An analytic derivation of the efficient portfolio frontier", *Journal of Financial and Quantitative Analysis*, 7(4), 1851–1872.
+- Sharpe, W. F. (1966), "Mutual fund performance", *The Journal of Business*, 39(1), 119–138; and Sharpe, W. F. (1994), "The Sharpe ratio", *The Journal of Portfolio Management*, 21(1), 49–58.
+- Jagannathan, R. and Ma, T. (2003), "Risk reduction in large portfolios: Why imposing the wrong constraints helps", *The Journal of Finance*, 58(4), 1651–1683.
+- Kenneth French Data Library — *5 Industry Portfolios* and *Fama–French Research Factors* (linked below under Data, reproducibility and limitations).
 
 ## The default research result
 

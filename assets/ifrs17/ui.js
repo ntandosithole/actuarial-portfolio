@@ -441,6 +441,16 @@
     renderTrajectory(state.result);
   }
 
+  function ensureFoot(bodyEl, footId) {
+    let foot = $(footId);
+    if (!foot && bodyEl && bodyEl.parentElement) {
+      foot = elem('tfoot');
+      foot.id = footId;
+      bodyEl.parentElement.append(foot);
+    }
+    return foot;
+  }
+
   function renderTables(result) {
     const { initial, annual, totals, inputs } = result;
     const sc = inputs.scenario;
@@ -448,7 +458,7 @@
 
     // 1. CSM & Loss Component Roll-forward
     const csmBody = $('if17-csm-body');
-    const csmFoot = $('if17-csm-foot');
+    const csmFoot = ensureFoot(csmBody, 'if17-csm-foot');
     csmBody.replaceChildren();
     csmFoot.replaceChildren();
 
@@ -486,7 +496,7 @@
 
     // 2. LRC & Profit or Loss Summary
     const pnlBody = $('if17-pnl-body');
-    const pnlFoot = $('if17-pnl-foot');
+    const pnlFoot = ensureFoot(pnlBody, 'if17-pnl-foot');
     pnlBody.replaceChildren();
     pnlFoot.replaceChildren();
 
@@ -670,7 +680,8 @@
       $('if17-interpretation').textContent = buildInterpretation(result);
       renderCharts();
     } catch (error) {
-      $('if17-status').textContent = 'Input error: ' + error.message;
+      const prefix = (M.InputError && error instanceof M.InputError) ? 'Input error: ' : 'Calculation error: ';
+      $('if17-status').textContent = prefix + error.message;
     }
   }
 

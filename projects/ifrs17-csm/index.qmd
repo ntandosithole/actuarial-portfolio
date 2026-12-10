@@ -3,6 +3,7 @@ pagetitle: "IFRS 17 Measurement & CSM Roll-forward Lab"
 description: "Project a synthetic 10-year term-assurance cohort under the IFRS 17 General Measurement Model, trace BEL, Risk Adjustment, CSM unlocking and Loss Component emergence, and reconcile lifetime insurance revenue to cash flows in ZAR."
 page-layout: full
 toc: false
+html-table-processing: none
 css: ../../assets/ifrs17/style.css
 ---
 
@@ -281,19 +282,21 @@ Select an actuarial scenario preset or vary pricing, decrements, the Risk Adjust
 
 ## The mathematics of the General Measurement Model
 
-Let $h = 1 / m$ be the step length in years ($m \in \{1, 12\}$) across $n = T m$ steps. Premiums $P_k$, attributable maintenance expenses $E_k$ and (at $k = 0$) direct acquisition cash flows $A_0$ occur at the **start** of step $k$; death claims of sum assured $S$ and lapses occur at the **end** of step $k$ (deaths before lapses); reporting dates sit immediately before start-of-step cash flows.
+Under IFRS 17, a level-premium term-assurance group looks unusual at first glance compared with traditional net-premium reserves: in the early years of coverage, level premiums sit well above expected mortality costs, so the present value of future cash inflows outweighs future outflows and the Best Estimate Liability starts negative. Rather than allowing an insurer to book that expected margin as a day-one profit, the **General Measurement Model** (IASB, 2017, paras. 32–39) tests whether the cohort is profitable overall and locks any unearned surplus into a **Contractual Service Margin (CSM)** to be released as insurance service is provided.
 
-Mortality follows a Gompertz–Makeham force $\mu(x) = a + b c^x$ scaled by multiplier $\theta$. Over $[x_k, x_k + h]$, the integrated force and step decrements are
+To keep step-length effects visible without losing precision, the projection runs over $n = T m$ equal intervals of length $h = 1 / m$ years, supporting either annual ($m = 1$) or monthly ($m = 12$) valuation steps. Each period collects premiums $P_k$ and attributable maintenance expenses $E_k$ at the **start** of step $k$, while direct acquisition cash flows $A_0$ sit at $t = 0$. Death benefits equal to the sum assured $S$ and policy lapses occur at the **end** of each step (with deaths evaluated before lapses), and balance-sheet reporting dates sit immediately before start-of-step cash flows.
+
+Adult mortality follows the classic **Gompertz–Makeham** force of mortality $\mu(x) = a + b c^x$ (Gompertz, 1825; Makeham, 1860), scaled by a cohort multiplier $\theta$. Integrating the hazard analytically over $[x_k, x_k + h]$ avoids mid-year approximations and matches the exact survival law (Dickson, Hardy and Waters, 2019, Ch. 2):
 
 $$
 H_k = a h + \frac{b c^{x_k}(c^h - 1)}{\ln c}, \qquad q_k = 1 - e^{-\theta H_k}, \qquad l_k = 1 - (1 - l_{\text{ann}})^h.
 $$
 
-At initial recognition, the locked-in spot curve $r(u) = r_0 + s \min(u, 10)/10$ defines locked-in discount factors $D(j) = (1 + r(j h))^{-j h}$ and one-step locked-in forward accumulation factors $F_k = D(k)/D(k+1)$. Under a subsequent parallel discount-rate shift $\Delta r$, each step discounts at $[F_k (1 + \Delta r)^h]^{-1}$.
+Discounting tracks two yield curves side by side, just as required by **IFRS 17 para. B72(c)**. At initial recognition, the locked-in spot curve $r(u) = r_0 + s \min(u, 10)/10$ sets locked-in discount factors $D(j) = (1 + r(j h))^{-j h}$ and one-step forward accumulation factors $F_k = D(k)/D(k+1)$. Whenever a subsequent scenario introduces a parallel market shift $\Delta r$, current balance-sheet items revalue using step discount factor $[F_k (1 + \Delta r)^h]^{-1}$, while the CSM stays anchored to $F_k$.
 
 ### Fulfilment Cash Flows, initial CSM and day-one Loss Component
 
-For $N_t$ policies in force at step $t$, let $p_{t,k}$ denote the survival-in-force probability from $t$ to the start of step $k$ and $v(t,k)$ the current multi-step discount factor. Per-policy present values of premiums, expenses and claims are
+At valuation step $t$ with $N_t$ in-force policies, denote the conditional survival-in-force probability from step $t$ to the start of step $k$ by $p_{t,k}$ and the multi-step current discount factor by $v(t,k)$. Discounting expected cash flows per surviving policy yields the standard actuarial present values (Dickson, Hardy and Waters, 2019, Chs. 4 & 7):
 
 $$
 \text{PV}^{\text{prem}}_t = \sum_{k=t}^{n-1} p_{t,k} P_k v(t,k), \qquad
@@ -301,7 +304,7 @@ $$
 \text{PV}^{\text{clm}}_t = \sum_{k=t}^{n-1} p_{t,k} q_k S \, v(t,k+1).
 $$
 
-Because death in step $k$ is mutually exclusive across steps for a single life, the random present value $X_t$ of future death claims for one policy has second moment $\mathbb{E}[X_t^2] = \sum_{k=t}^{n-1} p_{t,k} q_k [S \, v(t,k+1)]^2$ and variance $\operatorname{Var}(X_t) = \mathbb{E}[X_t^2] - (\text{PV}^{\text{clm}}_t)^2$. Using the confidence-level technique under an independent-lives normal approximation at confidence level $\alpha$,
+For a Risk Adjustment using the **confidence-level technique** (IFRS 17 para. B91; IAA, 2021, Ch. 4), we need the dispersion of future death payouts alongside their mean. Because death can occur in at most one step $k$ for a given life, those single-policy indicators are mutually exclusive across time; the second moment of the discounted death benefit $X_t$ is therefore $\mathbb{E}[X_t^2] = \sum_{k=t}^{n-1} p_{t,k} q_k [S \, v(t,k+1)]^2$, giving $\operatorname{Var}(X_t) = \mathbb{E}[X_t^2] - (\text{PV}^{\text{clm}}_t)^2$. Across $N_t$ independent lives, a normal approximation at confidence level $\alpha$ gives:
 
 $$
 \text{BEL}_t = N_t \left(\text{PV}^{\text{exp}}_t + \text{PV}^{\text{clm}}_t - \text{PV}^{\text{prem}}_t\right), \qquad
@@ -309,7 +312,7 @@ $$
 \text{FCF}_t = \text{BEL}_t + \text{RA}_t.
 $$
 
-Including total day-one direct acquisition cash flows $A_0$, initial recognition sets
+Notice the natural pooling behaviour in the second equation: BEL grows linearly with $N_t$, whereas independent process uncertainty in the Risk Adjustment grows only as $\sqrt{N_t}$. Subtracting day-one acquisition cash flows $A_0$ from the expected net inflow establishes whether the group is profitable or onerous at inception (IFRS 17 paras. 38 & 47):
 
 $$
 \text{CSM}_0 = \max\!\big(0, -(\text{FCF}_0 + A_0)\big), \qquad
@@ -318,20 +321,20 @@ $$
 
 ### Subsequent CSM roll-forward, Loss Component and coverage units
 
-Over step $t$, the CSM accretes interest at the **locked-in** forward rate $i^{\text{lock}}_t = F_t - 1$: $\widetilde{\text{CSM}}_t = \text{CSM}_t (1 + i^{\text{lock}}_t)$. Changes in Fulfilment Cash Flows relating to future service are measured on the **locked-in** curve:
+After inception, the CSM moves strictly by the mechanics set out in **IFRS 17 paras. 44, B96 and B97**. Each step accretes interest at the **locked-in** forward rate $i^{\text{lock}}_t = F_t - 1$, giving $\widetilde{\text{CSM}}_t = \text{CSM}_t (1 + i^{\text{lock}}_t)$. Non-financial assumption revisions (such as mortality or lapse unlocks) that alter future cash flows are valued on that same locked-in discount curve rather than current market rates:
 
 $$
 \Delta \text{FCF}^{\text{lock}}_t = \left(\text{BEL}^{\text{close, lock}}_{t+1} - \text{BEL}^{\text{exp, lock}}_{t+1}\right) + \left(\text{RA}^{\text{close, lock}}_{t+1} - \text{RA}^{\text{exp, lock}}_{t+1}\right).
 $$
 
-Favourable changes ($\Delta \text{FCF}^{\text{lock}}_t < 0$) reverse any existing pre-change Loss Component $\widetilde{\text{LC}}_t$ first before increasing the CSM; adverse changes ($\Delta \text{FCF}^{\text{lock}}_t > 0$) reduce $\widetilde{\text{CSM}}_t$ down to zero before creating or enlarging the Loss Component:
+This adjustment bridges the CSM and Loss Component like a one-way ratchet. If the group turns worse ($\Delta \text{FCF}^{\text{lock}}_t > 0$), the shock eats into $\widetilde{\text{CSM}}_t$ until the margin hits zero, and any overflow creates or increases a Loss Component. Conversely, if assumptions improve ($\Delta \text{FCF}^{\text{lock}}_t < 0$), any pre-change Loss Component $\widetilde{\text{LC}}_t$ must be reversed back to profit or loss before the CSM can rebuild (IFRS 17 para. 50(b)):
 
 $$
 \text{CSM}^{\text{adj}}_t = \max\!\Big(0,\; \widetilde{\text{CSM}}_t - \widetilde{\text{LC}}_t - \Delta \text{FCF}^{\text{lock}}_t\Big), \qquad
 \text{LC}_{t+1} = \max\!\Big(0,\; \widetilde{\text{LC}}_t + \Delta \text{FCF}^{\text{lock}}_t - \widetilde{\text{CSM}}_t\Big).
 $$
 
-Coverage units equal sum assured in force multiplied by time ($N_t S h$ in the current step and $\text{CU}^{\text{fut}}_{t+1}$ over remaining steps on the closing basis), giving the coverage-unit release proportion and closing CSM:
+Whatever margin remains in $\text{CSM}^{\text{adj}}_t$ is then amortised over **coverage units** in line with **IFRS 17 para. B119(a)** (and IAA IAN 100, Ch. 6). Here coverage units follow the sum assured in force multiplied by duration: $N_t S h$ in the current step and $\text{CU}^{\text{fut}}_{t+1}$ over remaining future steps on the closing basis, giving release share $\omega_t$ and closing CSM:
 
 $$
 \omega_t = \frac{N_t S h}{N_t S h + \text{CU}^{\text{fut}}_{t+1}}, \qquad
@@ -339,21 +342,28 @@ $$
 \text{CSM}_{t+1} = (1 - \omega_t)\,\text{CSM}^{\text{adj}}_t.
 $$
 
-Unamortised acquisition cash flows release on the same coverage-unit proportion $\omega_t$.
+Unamortised acquisition cash flows are recovered through profit or loss using the same proportion $\omega_t$ (IFRS 17 para. B125).
 
 ### Insurance Revenue, Service Expenses and Insurance Finance Expense
 
-When a Loss Component exists, IFRS 17.51 allocates a loss-component proportion $\lambda_t$ to expected outflows and RA release so those loss-reversing amounts are excluded from Insurance Revenue:
+Under **IFRS 17 paras. 49–51 and 83–85**, Insurance Revenue reflects the consideration expected for the period's coverage, excluding any portion already written off into a Loss Component. Defining the loss-component allocation ratio $\lambda_t$ (the share of expected outflows and RA release assigned to amortising the Loss Component), the underwriting income statement lines are:
 
 $$
 \text{Revenue}_t = (1 - \lambda_t)\left(C^{\text{exp}}_t + E_t + \text{RA}^{\text{rel}}_t + A^{\text{rel}}_t\right) + \text{CSM}^{\text{rel}}_t,
 $$
 
 $$
-\text{ServiceExpenses}_t = C^{\text{act}}_t + E_t + A^{\text{rel}}_t + \text{LossesAndReversals}_t,
+\text{ServiceExpenses}_t = C^{\text{act}}_t + E_t + A^{\text{rel}}_t + \text{LossesAndReversals}_t.
 $$
 
-where current-period claims experience variance ($C^{\text{exp}}_t - C^{\text{act}}_t$) flows straight into the **Insurance Service Result** ($\text{Revenue}_t - \text{ServiceExpenses}_t$). Meanwhile, interest accretion on BEL and RA at the current rate, interest accretion on CSM at the locked-in rate, and the discount-rate revaluation difference between current and locked-in curves combine into **Insurance Finance Expense** — keeping financial market movements separate from underwriting margin.
+In-period claims experience variance ($C^{\text{exp}}_t - C^{\text{act}}_t$) therefore hits the **Insurance Service Result** ($\text{Revenue}_t - \text{ServiceExpenses}_t$) straight away rather than hiding inside the CSM. Separately, unwinding BEL and RA at the current discount rate, accreting CSM at the locked-in rate, and revaluing BEL and RA when $\Delta r \neq 0$ all sit in **Insurance Finance Expense** (IFRS 17 para. 87), keeping economic interest-rate noise out of the underwriting margin.
+
+### Sources and further reading
+
+- International Accounting Standards Board (2017, amended June 2020), *IFRS 17 Insurance Contracts* — Measurement and subsequent CSM roll-forward (paras. 32–44, B72(c), B96–B97), onerous contracts and loss components (paras. 47–52), Risk Adjustment (para. B91), Insurance Revenue and finance expense (paras. 83–87), and coverage units (paras. B119, B125). Official overview: [IFRS Foundation — IFRS 17 Insurance Contracts](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/).
+- International Actuarial Association (2021), *International Actuarial Note 100 (IAN 100): Application of IFRS 17 Insurance Contracts*, Chapters 3–6 (Discount Rates, Risk Adjustment, and Contractual Service Margin).
+- Gompertz, B. (1825), "On the nature of the function expressive of the law of human mortality, and on a new mode of determining the value of life contingencies", *Philosophical Transactions of the Royal Society of London*, 115, 513–583; and Makeham, W. M. (1860), "On the law of mortality and the construction of annuity tables", *Journal of the Institute of Actuaries*, 8(6), 301–310.
+- Dickson, D. C. M., Hardy, M. R., and Waters, H. R. (2019), *Actuarial Mathematics for Life Contingent Risks* (3rd ed.), Cambridge University Press, Chapters 2, 4 & 7.
 
 ## Walkthrough of the default valuation result
 

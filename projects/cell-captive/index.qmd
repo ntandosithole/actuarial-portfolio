@@ -3,6 +3,7 @@ pagetitle: "Cell Captive Economics & Capital Release Lab"
 description: "Model a ring-fenced cell captive account in ZAR across deterministic and Monte Carlo loss paths: fronting fees, binder commission, quota-share and stop-loss reinsurance, solvency-gated profit shares, deficit carry-forward and run-off capital release."
 page-layout: full
 toc: false
+html-table-processing: none
 css: ../../assets/cell-captive/style.css
 ---
 
@@ -399,64 +400,41 @@ and compares seven risk-transfer structures on the exact same claims shocks.
 
 ## The mathematics of the cell account
 
-Let projection years be $t = 1, \dots, T$, with gross written premium
-compounding at rate $g$ from year-1 premium $G_1$:
+In a South African third-party cell captive structure, the licensed host insurer holds all policy assets and liabilities on its balance sheet, while a separate ring-fenced share class tracks one programme's underwriting, investment, reinsurance and capital movements over projection years $t = 1, \dots, T$ (Prudential Authority and FSCA, 2018). Gross written premium grows or runs off geometrically at annual rate $g$ from Year-1 premium $G_1$, while a deterministic claims shock $m \ge 1$ can be targeted at a chosen year $t^*$ ($t^* = 0$ leaves the baseline unshocked):
 
 $$
 G_t = G_1 (1 + g)^{t-1}, \qquad \mu_t = \mu_0 \cdot m^{\mathbb{I}(t = t^*)},
 $$
 
-where $\mu_0$ is the baseline expected gross loss ratio and $m \ge 1$ is an
-optional stress multiplier applied in adverse year $t^*$ ($t^* = 0$ disables
-the deterministic stress).
+where $\mu_0$ is the baseline expected gross loss ratio.
 
 ### Correlated mean-preserving lognormal loss ratios
 
-To capture multi-year underwriting cycles and persistent pricing errors without
-distorting the expected loss ratio, each Monte Carlo path draws independent
-standard normal innovations $\varepsilon_t \sim \mathcal{N}(0,1)$ via the
-Box–Muller transform from a seeded 32-bit `mulberry32` generator and constructs
-a stationary AR(1) latent shock $Z_t$ with persistence $\rho \in [0, 0.9]$:
+Underwriting experience rarely arrives as independent year-to-year coin tosses: pricing cycles, claims inflation and economic downturns tend to persist across adjacent years. To capture multi-year persistence without tilting the long-run expected loss ratio, each Monte Carlo path draws standard normal innovations $\varepsilon_t \sim \mathcal{N}(0, 1)$ (from a seeded `mulberry32` generator with Box–Muller transformation) and feeds them into a **stationary AR(1) process** $Z_t$ with persistence parameter $\rho \in [0, 0.9]$ (Box, Jenkins, Reinsel and Ljung, 2015, Ch. 3):
 
 $$
-Z_1 = \varepsilon_1, \qquad Z_t = \rho Z_{t-1} + \sqrt{1 - \rho^2}\,\varepsilon_t \quad (t \ge 2),
+Z_1 = \varepsilon_1, \qquad Z_t = \rho Z_{t-1} + \sqrt{1 - \rho^2}\,\varepsilon_t \quad (t \ge 2).
 $$
 
-so that $\operatorname{Var}(Z_t) = 1$ and $\operatorname{Corr}(Z_t, Z_{t-1}) = \rho$
-in every projection year. Given target loss-ratio coefficient of variation
-$\nu \ge 0$, setting $\sigma^2 = \ln(1 + \nu^2)$ yields a mean-preserving
-lognormal gross loss ratio:
+Scaling the innovation by $\sqrt{1 - \rho^2}$ keeps $\operatorname{Var}(Z_t) = 1$ in every year while inducing lag-one autocorrelation $\operatorname{Corr}(Z_t, Z_{t-1}) = \rho$. Given a target loss-ratio coefficient of variation $\nu \ge 0$, setting $\sigma^2 = \ln(1 + \nu^2)$ and applying the standard $-\tfrac{1}{2}\sigma^2$ lognormal convexity adjustment (Aitchison and Brown, 1957; Klugman, Panjer and Willmot, 2019, Ch. 5) gives a right-skewed gross loss ratio $L_t$ whose analytical mean stays anchored to $\mu_t$:
 
 $$
 L_t = \mu_t \exp\!\left(\sigma Z_t - \tfrac{1}{2}\sigma^2\right), \qquad C_t^{\text{gross}} = G_t L_t,
 $$
 
-satisfying $\mathbb{E}[L_t] = \mu_t$ and $\sqrt{\operatorname{Var}(L_t)} / \mathbb{E}[L_t] = \nu$
-analytically (when $\nu = 0$, $\sigma = 0$ and $L_t = \mu_t$ deterministically).
+with $\mathbb{E}[L_t] = \mu_t$ and $\sqrt{\operatorname{Var}(L_t)} / \mathbb{E}[L_t] = \nu$ (collapsing to $L_t = \mu_t$ when $\nu = 0$).
 
 ### Reinsurance, revenue account and balance sheet
 
-Under a proportional quota-share cession $q \in [0, 1]$ with ceding commission
-rate $c_{\text{cede}}$, ceded premium is $P_t^{\text{QS}} = q G_t$, ceding
-commission is $K_t^{\text{QS}} = c_{\text{cede}} P_t^{\text{QS}}$, quota-share
-recoveries are $R_t^{\text{QS}} = q C_t^{\text{gross}}$, and retained claims
-$C_t^{\text{ret}} = (1 - q) C_t^{\text{gross}}$ sit against retained premium
-$G_t^{\text{ret}} = (1 - q) G_t$. An optional aggregate stop-loss layer
-($\mathbb{I}_{\text{SL}} \in \{0, 1\}$) protects retained claims between
-attachment ratio $a$ and exhaustion ratio $b$ ($b > a$) at rate-on-line
-$r_{\text{rol}}$:
+Before profit is shared, the cell typically layers proportional and non-proportional protection consistent with the host insurer's reinsurance policy (**Prudential Standard GOI 3.3**; Albrecher, Beirlant and Teugels, 2017, Chs. 1–2). A proportional quota-share treaty with cession $q \in [0, 1]$ and ceding commission rate $c_{\text{cede}}$ passes $P_t^{\text{QS}} = q G_t$ of premium and $R_t^{\text{QS}} = q C_t^{\text{gross}}$ of claims to the reinsurer while returning $K_t^{\text{QS}} = c_{\text{cede}} P_t^{\text{QS}}$ towards acquisition costs. The retained book has premium $G_t^{\text{ret}} = (1 - q) G_t$ and claims $C_t^{\text{ret}} = (1 - q) C_t^{\text{gross}}$.
+
+Where enabled ($\mathbb{I}_{\text{SL}} = 1$), an aggregate stop-loss layer protects retained claims between attachment ratio $a$ and exhaustion ratio $b$ ($b > a$) at rate-on-line $r_{\text{rol}}$:
 
 $$
 P_t^{\text{SL}} = \mathbb{I}_{\text{SL}}\, r_{\text{rol}} (b - a) G_t^{\text{ret}}, \qquad R_t^{\text{SL}} = \mathbb{I}_{\text{SL}} \min\!\Big(\max\!\big(C_t^{\text{ret}} - a G_t^{\text{ret}},\, 0\big),\, (b - a) G_t^{\text{ret}}\Big).
 $$
 
-Net reinsurance outgo is $P_t^{\text{RI}} = P_t^{\text{QS}} - K_t^{\text{QS}} + P_t^{\text{SL}}$
-and net incurred claims are $C_t^{\text{net}} = C_t^{\text{gross}} - R_t^{\text{QS}} - R_t^{\text{SL}}$.
-Deducting cell-owner commission/binder fees $K_t = c_{\text{comm}} G_t$,
-host-insurer fronting and administration fees $F_t = f_{\text{front}} G_t + F_{\text{fixed}}$,
-and cell operating expenses $X_t = e_{\text{exp}} G_t$, while crediting
-investment yield $y$ on opening cell assets $A_{t-1} = E_{t-1} + V_{t-1}$
-(where $E_0$ is seed capital and $V_0 = 0$), gives pre-tax cell profit:
+Net reinsurance outgo is then $P_t^{\text{RI}} = P_t^{\text{QS}} - K_t^{\text{QS}} + P_t^{\text{SL}}$ and net incurred claims are $C_t^{\text{net}} = C_t^{\text{gross}} - R_t^{\text{QS}} - R_t^{\text{SL}}$. Deducting cell-owner binder/commission fees $K_t = c_{\text{comm}} G_t$, host-insurer fronting and administration fees $F_t = f_{\text{front}} G_t + F_{\text{fixed}}$, and cell operating expenses $X_t = e_{\text{exp}} G_t$, and adding investment yield $y$ on opening cell assets $A_{t-1} = E_{t-1} + V_{t-1}$ (from seed capital $E_0$ and $V_0 = 0$) produces pre-tax cell profit:
 
 $$
 \Pi_t = \underbrace{G_t - K_t - F_t - X_t - P_t^{\text{RI}} - C_t^{\text{net}}}_{\text{Underwriting result } U_t} + y(E_{t-1} + V_{t-1}).
@@ -464,29 +442,19 @@ $$
 
 ### Deficit carry-forward, solvency buffer gate and capital release
 
-Let pre-funding cell equity be $\tilde{E}_t = E_{t-1} + \Pi_t$. Because cell
-equity cannot remain negative on a licensed insurer's balance sheet, any deficit
-below zero triggers an immediate host-insurer funding injection
-$M_t = \max(0, -\tilde{E}_t)$. When the deficit carry-forward clause is active
-($\mathbb{I}_{\text{DCF}} = 1$), the outstanding deficit balance $D_{t-1}$
-($D_0 = 0$) is recouped from positive profits before any profit share is tested:
+Because ring-fencing prevents surplus in one third-party cell from subsidising losses in another (Insurance Act 18 of 2017; FSI 4 ring-fenced fund rules), cell equity cannot sit below zero on the insurer's statutory balance sheet. Writing pre-funding cell equity as $\tilde{E}_t = E_{t-1} + \Pi_t$, any negative equity triggers an immediate host-insurer funding injection $M_t = \max(0, -\tilde{E}_t)$. When a deficit carry-forward clause is in force ($\mathbb{I}_{\text{DCF}} = 1$), the accumulated deficit $D_{t-1}$ ($D_0 = 0$) takes first call on future profits before any dividend is tested:
 
 $$
 H_t = \mathbb{I}_{\text{DCF}} \min\!\big(\max(\Pi_t, 0),\, D_{t-1}\big), \qquad D_t = \mathbb{I}_{\text{DCF}}(D_{t-1} + M_t - H_t), \qquad E_t^{\text{pre}} = \tilde{E}_t + M_t - H_t.
 $$
 
-Closing net claims reserves are $V_t = \theta_{\text{res}} C_t^{\text{net}}$.
-Illustrative required capital $\operatorname{RC}_t$ and target capital
-$\operatorname{TC}_t$ (incorporating management buffer $\beta \ge 0$) follow an
-additive four-factor proxy across retained premium risk, reserve risk,
-reinsurance counterparty credit risk and gross operational risk:
+Closing net claims reserves are $V_t = \theta_{\text{res}} C_t^{\text{net}}$. For clarity, required capital $\operatorname{RC}_t$ and buffered target capital $\operatorname{TC}_t$ (with management buffer $\beta \ge 0$) are represented as an additive four-factor formula spanning retained premium risk, reserve risk, reinsurance counterparty credit exposure and operational volume:
 
 $$
 \operatorname{RC}_t = k_{\text{prem}} G_t^{\text{ret}} + k_{\text{res}} V_t + k_{\text{cred}} P_t^{\text{QS}} + k_{\text{op}} G_t, \qquad \operatorname{TC}_t = (1 + \beta)\operatorname{RC}_t.
 $$
 
-With owner profit-share rate $\alpha \in [0, 1]$, offered dividend
-$O_t = \alpha \max(\Pi_t - H_t, 0)$ is gated by the chosen dividend rule:
+Given profit-share participation $\alpha \in [0, 1]$, the notional dividend $O_t = \alpha \max(\Pi_t - H_t, 0)$ is released only to the extent permitted by the shareholder agreement's solvency gate:
 
 $$
 \Delta_t = \mathbb{I}(D_t = 0) \cdot \begin{cases}
@@ -496,12 +464,14 @@ $$
 \end{cases}
 $$
 
-Closing cell capital is $E_t = E_t^{\text{pre}} - \Delta_t$, closing cell
-assets are $A_t = E_t + V_t$, the year-end solvency ratio is
-$E_t / \operatorname{RC}_t$, and required capital released in year $t$ is
-$\max(0, \operatorname{RC}_{t-1} - \operatorname{RC}_t)$ with $\operatorname{RC}_0 = 0$.
-At horizon $T$, the host insurer's unrecovered retained shortfall is $D_T$ when
-$\mathbb{I}_{\text{DCF}} = 1$ and $\sum_{t=1}^T M_t$ when $\mathbb{I}_{\text{DCF}} = 0$.
+Closing cell equity is $E_t = E_t^{\text{pre}} - \Delta_t$, closing assets are $A_t = E_t + V_t$, the year-end solvency ratio is $E_t / \operatorname{RC}_t$, and required capital released when a book contracts or runs off is $\max(0, \operatorname{RC}_{t-1} - \operatorname{RC}_t)$ (with $\operatorname{RC}_0 = 0$). Over the full horizon $T$, the host insurer's unrecovered retained shortfall equals $D_T$ when the carry-forward clause applies and $\sum_{t=1}^T M_t$ when it does not.
+
+### Sources and further reading
+
+- Republic of South Africa (2017), *Insurance Act 18 of 2017*; Prudential Authority & Financial Sector Conduct Authority (2018), *Joint Communication 2 of 2018: Cell Captive Insurance* ([SARB PDF](https://www.resbank.co.za/content/dam/sarb/publications/prudential-authority/pa-joint-pa-and-fsca-communication/2018/8642/Joint-PA-and-FSCA-Communication-2-of-2018---Cell-captive-insurance--IA-.pdf)), *Prudential Standard GOI 3.3 (Reinsurance and Other Forms of Risk Transfer by Insurers)*, and *Prudential Standard FSI 4 (Calculation of the SCR Using the Standardised Formula — Ring-fenced Funds)*.
+- Box, G. E. P., Jenkins, G. M., Reinsel, G. C., and Ljung, G. M. (2015), *Time Series Analysis: Forecasting and Control* (5th ed.), Wiley, Chapter 3 (stationary AR(1) processes).
+- Aitchison, J. and Brown, J. A. C. (1957), *The Lognormal Distribution*, Cambridge University Press; and Klugman, S. A., Panjer, H. H., and Willmot, G. E. (2019), *Loss Models: From Data to Decisions* (5th ed.), Wiley, Chapters 5 & 8.
+- Albrecher, H., Beirlant, J., and Teugels, J. L. (2017), *Reinsurance: Actuarial and Statistical Aspects*, Wiley, Chapters 1–2 (proportional quota-share and aggregate stop-loss treaties).
 
 ## Walkthrough of the baseline configuration
 
@@ -588,7 +558,7 @@ interpreting its outputs:
    operational risk sub-modules aggregated via correlation matrices, with strict
    ring-fencing rules so surplus in one third-party cell cannot offset deficits
    in another cell or in the promoter cell. The four-factor linear formula used
-   here is a transparent pedagogical proxy.
+   here is a simplified approximation to keep capital movements transparent.
 2. **Pre-tax, annual discrete-time accounting:** Corporate income tax (`27%`),
    dividend withholding tax, VAT on fees, unearned premium reserves, multi-year
    claims payment triangles and IBNR reserve development error are omitted so

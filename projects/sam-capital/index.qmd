@@ -275,108 +275,74 @@ correlation matrix and calibrated 99.5% stand-alone marginals).
 
 ## The actuarial mathematics behind the lab
 
-### 1. Two-level variance–covariance aggregation
+### Two-level variance–covariance aggregation
 
-Let module $m \in \{1, \dots, M\}$ contain stand-alone sub-risk capital charges
-$\mathbf{s}_m = (S_{m,1}, \dots, S_{m,K_m})^\top \ge \mathbf{0}$ and symmetric
-within-module correlation matrix $\mathbf{R}_m$. Each module charge $S_m$ and
-the resulting Basic Solvency Capital Requirement ($\text{BSCR}$) are aggregated
-by nested quadratic forms:
+Standard-formula solvency frameworks — including South Africa's **Prudential Standard FSI 4** under the Solvency Assessment and Management (SAM) regime and Europe's Solvency II — measure required capital at a **99.5% one-year Value-at-Risk** (a 1-in-200-year shock to basic own funds). Rather than running a full joint internal model for every insurer, the standardised approach calculates individual stress charges at a granular sub-risk level and aggregates them in two stages using prescribed correlation matrices (Prudential Authority, 2018, s. 6).
+
+For a risk module $m$ with stand-alone charges $\mathbf{s}_m = (S_{m,1}, \dots, S_{m,K_m})^\top \ge \mathbf{0}$ and symmetric within-module correlation matrix $\mathbf{R}_m$, the module charge $S_m$ and the Basic Solvency Capital Requirement ($\text{BSCR}$) come from nested quadratic forms:
 
 $$
 S_m = \sqrt{\sum_{r=1}^{K_m}\sum_{s=1}^{K_m} R^{(m)}_{rs}\, S_{m,r}\, S_{m,s}} = \sqrt{\mathbf{s}_m^\top \mathbf{R}_m \mathbf{s}_m}, \qquad
 \text{BSCR} = \sqrt{\sum_{i=1}^{M}\sum_{j=1}^{M} \rho_{ij}\, S_i\, S_j} = \sqrt{\mathbf{S}^\top \boldsymbol{\rho}\, \mathbf{S}}.
 $$
 
-Adding the undiversified operational risk charge $S_{\text{op}}$ and applying a
-simplified proportional loss-absorbing capacity rate $\gamma_{\text{LAC}} \in [0, 1]$
-gives total required capital:
+Total required capital adds an undiversified operational risk charge $S_{\text{op}}$ and applies a simplified proportional loss-absorbing capacity rate $\gamma_{\text{LAC}} \in [0, 1]$:
 
 $$
 \text{SCR} = (1 - \gamma_{\text{LAC}})\bigl(\text{BSCR} + S_{\text{op}}\bigr).
 $$
 
-Whenever $\mathbf{R}_m$ and $\boldsymbol{\rho}$ are valid correlation matrices,
-subadditivity holds at both levels: $\text{BSCR} \le \sum_m S_m \le \sum_{m,r} S_{m,r}$,
-splitting total diversification credit cleanly into **within-module**
-($\sum_{m,r} S_{m,r} - \sum_m S_m$) and **between-module**
-($\sum_m S_m - \text{BSCR}$) components.
+Whenever $\mathbf{R}_m$ and $\boldsymbol{\rho}$ are valid correlation matrices, subadditivity holds at both levels ($\text{BSCR} \le \sum_m S_m \le \sum_{m,r} S_{m,r}$), separating total diversification into a **within-module** piece ($\sum_{m,r} S_{m,r} - \sum_m S_m$) and a **between-module** piece ($\sum_m S_m - \text{BSCR}$).
 
-### 2. Euler marginal capital allocation
+### Euler marginal capital allocation
 
-Because $\text{BSCR}(\mathbf{S}) = \sqrt{\mathbf{S}^\top \boldsymbol{\rho}\, \mathbf{S}}$
-is positive homogeneous of degree one — scaling every charge by $k > 0$ scales
-$\text{BSCR}$ by $k$ — Euler's homogeneous function theorem decomposes
-diversified capital without arbitrary residual adjustments:
+Once risks are diversified together, management still needs to know which risk drivers consume capital for pricing, RoRAC hurdles and business-line limits. Because $\text{BSCR}(\mathbf{S}) = \sqrt{\mathbf{S}^\top \boldsymbol{\rho}\, \mathbf{S}}$ is positive homogeneous of degree one (doubling every risk charge doubles $\text{BSCR}$), **Euler's homogeneous function theorem** attributes the total risk-adjusted capital back to each module by its marginal derivative (Tasche, 2008):
 
 $$
 C_i = S_i \frac{\partial \text{BSCR}}{\partial S_i} = \frac{S_i (\boldsymbol{\rho}\mathbf{S})_i}{\text{BSCR}}, \qquad \sum_{i=1}^{M} C_i = \text{BSCR}.
 $$
 
-Applying the chain rule through the two-level hierarchy yields exact sub-risk
-contributions $C_{m,r}$ that reconcile simultaneously to their parent module's
-allocated capital and to $\text{BSCR}$:
+Chaining that derivative one layer deeper down to sub-risk $r$ in module $m$ allocates BSCR all the way to the 15 leaf exposures so that sub-risk contributions sum exactly to their module allocation and to total BSCR:
 
 $$
 \frac{\partial \text{BSCR}}{\partial S_{m,r}} = \frac{\partial \text{BSCR}}{\partial S_m}\cdot\frac{\partial S_m}{\partial S_{m,r}} = \frac{(\boldsymbol{\rho}\mathbf{S})_m}{\text{BSCR}}\cdot\frac{(\mathbf{R}_m\mathbf{s}_m)_r}{S_m}, \qquad
 C_{m,r} = S_{m,r}\frac{\partial \text{BSCR}}{\partial S_{m,r}} = C_m \frac{C^{(m)}_{m,r}}{S_m}.
 $$
 
-Euler allocation rewards natural hedges: a sub-risk that has low or negative
-correlation with the dominant balance-sheet exposures carries a small marginal
-derivative $\partial \text{BSCR}/\partial S_{m,r}$ and retains a smaller share
-of its stand-alone charge.
+In practice, Euler allocation is how natural hedges show up on a capital report: a sub-risk that moves inversely or independently relative to the dominant balance-sheet risks earns a low marginal sensitivity $\partial \text{BSCR}/\partial S_{m,r}$ and retains only a small fraction of its stand-alone charge.
 
-### 3. Positive semi-definiteness and shrinkage repair
+### Positive semi-definiteness and shrinkage repair
 
-A candidate matrix $\boldsymbol{\rho}$ is a valid correlation matrix if and only
-if it is symmetric, has unit diagonal ($\rho_{ii} = 1$), entries in $[-1, 1]$,
-and is **positive semi-definite (PSD)** ($\mathbf{x}^\top \boldsymbol{\rho}\, \mathbf{x} \ge 0$
-for all $\mathbf{x} \in \mathbb{R}^M$). Editing an off-diagonal correlation in
-isolation — or multiplying off-diagonals by a stress scalar and clamping at
-$\pm 1$ — can violate transitivity (for instance, A strongly positively
-correlated with B and C while B and C are strongly negatively correlated),
-producing a negative pivot during Cholesky factorisation.
+Not every symmetric grid of pairwise numbers in $[-1, 1]$ with unit diagonal can exist as an actual correlation matrix. If an actuary edits an entry by hand, or stresses off-diagonals and clamps at $\pm 1$, transitivity can break (for instance, A strongly correlated with both B and C while B and C are strongly anti-correlated). Mathematically, a matrix $\boldsymbol{\rho}$ is valid if and only if it is **positive semi-definite (PSD)** ($\mathbf{x}^\top \boldsymbol{\rho}\, \mathbf{x} \ge 0$ for every $\mathbf{x} \in \mathbb{R}^M$), which shows up computationally when Cholesky factorisation encounters a negative pivot.
 
-When a matrix fails the PSD test, the lab repairs it via convex shrinkage
-towards the $M \times M$ identity matrix $\mathbf{I}$:
+Whenever a stressed or user-edited matrix fails that Cholesky check, the engine repairs it by shrinking the off-diagonals linearly towards the $M \times M$ identity matrix $\mathbf{I}$, a standard regularisation technique used in correlation and covariance matrix estimation (Higham, 2002; Ledoit and Wolf, 2004):
 
 $$
 \boldsymbol{\rho}'(\lambda) = (1 - \lambda)\boldsymbol{\rho} + \lambda \mathbf{I}, \qquad \lambda \in [0, 1].
 $$
 
-If $\boldsymbol{\rho}$ has minimum eigenvalue $\mu_{\min} < 0$, the eigenvalues
-of $\boldsymbol{\rho}'(\lambda)$ are $(1 - \lambda)\mu_k + \lambda$, so the
-smallest shrinkage weight restoring positive semi-definiteness is
-$\lambda^\star = -\mu_{\min}/(1 - \mu_{\min})$, located here to numerical
-precision by bisection on the Cholesky check.
+Because shifting every eigenvalue $\mu_k$ of $\boldsymbol{\rho}$ maps it to $(1 - \lambda)\mu_k + \lambda$, the smallest shrinkage weight that lifts a negative minimum eigenvalue $\mu_{\min} < 0$ back to zero is $\lambda^\star = -\mu_{\min}/(1 - \mu_{\min})$, which the lab locates by bisection directly against the Cholesky test.
 
-### 4. Copula tail dependence vs the square-root formula
+### Copula tail dependence vs the square-root formula
 
-Suppose each risk loss $X_i$ has mean zero and calibrated 99.5% Value-at-Risk
-$\operatorname{VaR}_p(X_i) = S_i$ at $p = 0.995$ ($z_p = \Phi^{-1}(0.995) \approx 2.5758$).
-If $X_i = (S_i / z_p) Y_i$ with $\mathbf{Y} \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\rho})$,
-then $\sum_i X_i \sim \mathcal{N}(0, \mathbf{S}^\top \boldsymbol{\rho}\, \mathbf{S} / z_p^2)$
-and $\operatorname{VaR}_p(\sum_i X_i) = \sqrt{\mathbf{S}^\top \boldsymbol{\rho}\, \mathbf{S}}$
-**holds exactly**. Two real-world features break that equivalence:
+It is easy to forget when the square-root formula is mathematically exact and when it breaks down. Suppose each marginal risk loss $X_i$ has zero mean and calibrated 99.5% Value-at-Risk $\operatorname{VaR}_p(X_i) = S_i$ at $p = 0.995$ ($z_p = \Phi^{-1}(0.995) \approx 2.5758$). If losses are jointly normal with $X_i = (S_i / z_p) Y_i$ and $\mathbf{Y} \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\rho})$, then $\sum_i X_i \sim \mathcal{N}(0, \mathbf{S}^\top \boldsymbol{\rho}\, \mathbf{S} / z_p^2)$ and $\operatorname{VaR}_p(\sum_i X_i) = \sqrt{\mathbf{S}^\top \boldsymbol{\rho}\, \mathbf{S}}$ holds by elementary normal distribution algebra.
 
-1. **Upper-tail dependence ($\lambda_U > 0$).** Under a bivariate Gaussian
-   copula with $|\rho| < 1$, extreme co-movements vanish asymptotically in the
-   far tail ($\lambda_U = 0$). Under a Student-$t$ copula with $\nu$ degrees of
-   freedom — simulated by dividing correlated normals $Y_i = (\mathbf{L}\boldsymbol{\varepsilon})_i$
-   by a shared radial shock $\sqrt{W/\nu}$ ($W \sim \chi^2_\nu$) and mapping
-   $Z_i = \Phi^{-1}(F_\nu(T_i))$ back to preserve the exact marginal distribution
-   of every risk — joint extremes occur with asymptotic probability
+Two empirical features of insurance and market losses break that exact equivalence under **Sklar's theorem** (Sklar, 1959; McNeil, Frey and Embrechts, 2015, Ch. 7):
+
+1. **Upper-tail dependence ($\lambda_U > 0$).** Under a Gaussian copula with $|\rho| < 1$, extreme joint crashes become asymptotically independent ($\lambda_U = 0$). Under a **Student-$t$ copula** with $\nu$ degrees of freedom (Demarta and McNeil, 2005) — constructed by scaling correlated normal draws $Y_i = (\mathbf{L}\boldsymbol{\varepsilon})_i$ by a common radial shock $\sqrt{W/\nu}$ with $W \sim \chi^2_\nu$ and applying $Z_i = \Phi^{-1}(F_\nu(T_i))$ so every marginal distribution stays untouched — joint extreme events arrive together with asymptotic upper-tail dependence
    $$
    \lambda_U = \lim_{u \to 1^-} \Pr(U_2 > u \mid U_1 > u) = 2\,F_{\nu + 1}\!\left(-\sqrt{\frac{(\nu + 1)(1 - \rho)}{1 + \rho}}\right) > 0,
    $$
-   inflating aggregate 99.5% VaR without changing any pairwise linear correlation
-   or any stand-alone 99.5% risk charge.
-2. **Marginal skewness.** Even under a Gaussian copula, skewed marginal loss
-   distributions — modelled here via shifted mean-zero lognormals
-   $X_i = k_i(\exp(\sigma Z_i - \sigma^2/2) - 1)$ calibrated so
-   $\operatorname{VaR}_{0.995}(X_i) = S_i$ — are not closed under addition, so
-   aggregate 99.5% VaR diverges from the normal-calibrated square-root rule.
+   pushing aggregate 99.5% VaR materially higher even though pairwise linear correlations and stand-alone 99.5% charges have not changed at all.
+2. **Marginal skewness.** Even under a Gaussian copula, skewed marginal losses (represented here by shifted mean-zero lognormals $X_i = k_i(\exp(\sigma Z_i - \sigma^2/2) - 1)$ calibrated to $\operatorname{VaR}_{0.995}(X_i) = S_i$) do not aggregate by variance addition alone, creating a gap between simulated VaR and the standard square-root rule.
+
+### Sources and further reading
+
+- Prudential Authority, South African Reserve Bank (2018), *Financial Soundness Standards for Insurers: FSI 4 — Calculation of the SCR Using the Standardised Formula* (together with *FSI 4.1–4.4*, issued under the Insurance Act 18 of 2017). Overview: [SARB Prudential Authority — Insurance Act Standards](https://www.resbank.co.za/en/home/publications/prudential-authority/pa-prudential-standards/insurance-act-prudential-standards).
+- Tasche, D. (2008), "Capital allocation to business units and sub-portfolios: the Euler principle", in A. Resti (ed.), *Pillar II in the New Basel Accord: The Challenge of Economic Capital*, Risk Books, 423–453.
+- Higham, N. J. (2002), "Computing the nearest correlation matrix—a problem from finance", *IMA Journal of Numerical Analysis*, 22(3), 329–343; and Ledoit, O. and Wolf, M. (2004), "A well-conditioned estimator for large-dimensional covariance matrices", *Journal of Multivariate Analysis*, 88(2), 365–411.
+- Sklar, A. (1959), "Fonctions de répartition à *n* dimensions et leurs marges", *Publications de l'Institut de Statistique de l'Université de Paris*, 8, 229–231.
+- Demarta, S. and McNeil, A. J. (2005), "The *t* copula and related copulas", *International Statistical Review*, 73(1), 111–129; and McNeil, A. J., Frey, R., and Embrechts, P. (2015), *Quantitative Risk Management: Concepts, Techniques and Tools* (rev. ed.), Princeton University Press, Chapters 6–8.
 
 ## Walkthrough of the default synthetic baseline
 

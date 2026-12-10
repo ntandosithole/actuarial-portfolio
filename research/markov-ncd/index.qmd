@@ -50,15 +50,13 @@ method rather than represent a calibrated insurance portfolio.
 
 ## Methodology
 
-Let $X_t$ denote the NCD class occupied at the start of policy year $t$.
-The state space is
+A no-claims discount scale tracks rating migration cleanly as a discrete-time finite-state Markov chain (Norris, 1997, Ch. 1; Lemaire, 1995, Ch. 3). Writing $X_t$ for the NCD class occupied at the start of policy year $t$, the state space is
 
 $$
 \mathcal{S} = \{1,2,3,4\},
 $$
 
-where Class 1 carries no discount and Class 4 carries the highest discount.
-Under the first-order Markov assumption,
+where Class 1 carries no discount and Class 4 carries the highest discount. Under the first-order Markov property, next year's transition probabilities depend only on the current rating class rather than earlier claim history:
 
 $$
 \Pr(X_{t+1}=j \mid X_t=i, X_{t-1},\ldots,X_0)
@@ -66,7 +64,7 @@ $$
 = p_{ij}.
 $$
 
-The one-year transition matrix is
+The illustrative one-year transition matrix is
 
 $$
 \mathbf{P}
@@ -79,42 +77,35 @@ $$
 \end{pmatrix}.
 $$
 
-Each row sums to one. Entry $p_{ij}$ is the probability that a policyholder
-in Class $i$ at the start of one year occupies Class $j$ at the start of the
-next year.
+Each row sums to one, with $p_{ij}$ giving the probability that a policyholder starting one year in Class $i$ moves to Class $j$ at the next renewal (reflecting claim-free progression versus step-back rules after one or more claims; see Denuit et al., 2007, Ch. 7).
 
-If $\boldsymbol{q}_0$ is the initial row vector of class probabilities, the
-distribution after $t$ transitions is
+By the Chapman–Kolmogorov equations (Norris, 1997, Theorem 1.1.3), starting from initial class distribution row vector $\boldsymbol{q}_0$ produces the $t$-step distribution by matrix powers:
 
 $$
 \boldsymbol{q}_t = \boldsymbol{q}_0\mathbf{P}^t.
 $$
 
-For a base annual premium $B$ and discount vector
-$\boldsymbol{d}=(d_1,\ldots,d_4)^\mathsf{T}$, the premium vector is
+Because this chain is finite, irreducible and aperiodic, it converges over time to a unique stationary distribution $\boldsymbol{\pi}$ satisfying $\boldsymbol{\pi}\mathbf{P} = \boldsymbol{\pi}$ with $\sum_i \pi_i = 1$.
+
+Separating rating migration from commercial pricing lets us test discount scales independently of claims rules. For a base annual premium $B$ and discount vector $\boldsymbol{d}=(d_1,\ldots,d_4)^\mathsf{T}$, the net premium vector is
 
 $$
 \boldsymbol{b}
 = B(\boldsymbol{1}-\boldsymbol{d}).
 $$
 
-The expected premium payable in policy year $t+1$ is therefore
+The expected premium payable in policy year $t+1$ and cumulative expected premium over $n$ years are therefore
 
 $$
 \operatorname{E}[B_{t+1}]
 = \boldsymbol{q}_0\mathbf{P}^{t}\boldsymbol{b},
-$$
-
-and expected cumulative premium over $n$ years is
-
-$$
+\qquad
 \operatorname{E}[C_n]
 = \sum_{t=0}^{n-1}
-  \boldsymbol{q}_0\mathbf{P}^{t}\boldsymbol{b}.
+  \boldsymbol{q}_0\mathbf{P}^{t}\boldsymbol{b},
 $$
 
-This timing convention assumes that the premium for each year is determined by
-the class occupied at the start of that year.
+under the convention that each year's renewal premium is set by the class occupied at the start of that year.
 
 ## Implementation in R
 
@@ -431,3 +422,9 @@ For practical actuarial use, the next development step would be to estimate
 transition matrices from portfolio experience, segment the assumptions by
 material risk characteristics, and integrate projected premium with claims,
 expenses, lapses, and capital requirements.
+
+## References
+
+- Norris, J. R. (1997), *Markov Chains*, Cambridge University Press, Chapter 1 (discrete-time chains, Chapman–Kolmogorov equations and stationary distributions).
+- Lemaire, J. (1995), *Bonus-Malus Systems in Automobile Insurance*, Kluwer Academic Publishers, Chapter 3 (Markov modelling of merit-rating scales).
+- Denuit, M., Maréchal, X., Pitrebois, S., and Walhin, J.-F. (2007), *Actuarial Modelling of Claim Counts: Risk Classification, Credibility and Bonus-Malus Systems*, Wiley, Chapter 7.
