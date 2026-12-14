@@ -161,3 +161,22 @@ node projects/workflow-triage/run.mjs --scenario clean --threshold 8
 # Render the Quarto website
 quarto render
 ```
+
+## 6. Project sharing cards and CV requests
+
+The CV is available only on request through the existing resume-page form.
+No downloadable CV or career-summary PDF is bundled with the site.
+
+`assets/social/` contains individual 1200 x 630 PNG cards for the IFRS 17,
+SAM-style capital and cell-captive labs. Their charts use the same engines
+and default inputs as the browser models, including 5,000 cell paths with
+seed 20260101. They are illustrative model results, not career achievements.
+
+To regenerate the checked-in cards, use Node.js and Python with Pillow installed:
+
+```bash
+python3 scripts/build-social-cards.py
+quarto render
+```
+
+Inspect the three PNGs and rendered Open Graph/Twitter image tags before publishing.

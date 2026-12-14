@@ -23,6 +23,7 @@ project:
     - assets/sam-capital/*.css
     - assets/cell-captive/*.js
     - assets/cell-captive/*.css
+    - assets/social/*.png
     - research/claims-reinsurance-simulation/*.svg
 
 lang: en-GB
@@ -70,7 +71,9 @@ format:
     theme:
       - cosmo
       - theme.scss
-    css: styles.css
+    css:
+      - styles.css
+      - hiring.css
     toc: true
     smooth-scroll: true
     link-external-newwindow: true

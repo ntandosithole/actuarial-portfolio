@@ -1,6 +1,15 @@
 ---
 pagetitle: "Cell Captive Economics & Capital Release Lab"
 description: "Model a ring-fenced cell captive account in ZAR across deterministic and Monte Carlo loss paths: fronting fees, binder commission, quota-share and stop-loss reinsurance, solvency-gated profit shares, deficit carry-forward and run-off capital release."
+image: ../../assets/social/cell-captive.png
+image-alt: "Synthetic cell capital ratios: median and 5th to 95th percentile over seven years."
+open-graph:
+  image: ../../assets/social/cell-captive.png
+  image-alt: "Synthetic cell capital ratios: median and 5th to 95th percentile over seven years."
+twitter-card:
+  card-style: summary_large_image
+  image: ../../assets/social/cell-captive.png
+  image-alt: "Synthetic cell capital ratios: median and 5th to 95th percentile over seven years."
 page-layout: full
 toc: false
 html-table-processing: none

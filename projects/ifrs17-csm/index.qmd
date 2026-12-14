@@ -1,6 +1,15 @@
 ---
 pagetitle: "IFRS 17 Measurement & CSM Roll-forward Lab"
 description: "Project a synthetic 10-year term-assurance cohort under the IFRS 17 General Measurement Model, trace BEL, Risk Adjustment, CSM unlocking and Loss Component emergence, and reconcile lifetime insurance revenue to cash flows in ZAR."
+image: ../../assets/social/ifrs17-csm.png
+image-alt: "Synthetic IFRS 17 CSM projection with an adverse Year 3 assumption unlock."
+open-graph:
+  image: ../../assets/social/ifrs17-csm.png
+  image-alt: "Synthetic IFRS 17 CSM projection with an adverse Year 3 assumption unlock."
+twitter-card:
+  card-style: summary_large_image
+  image: ../../assets/social/ifrs17-csm.png
+  image-alt: "Synthetic IFRS 17 CSM projection with an adverse Year 3 assumption unlock."
 page-layout: full
 toc: false
 html-table-processing: none

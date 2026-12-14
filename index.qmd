@@ -1,7 +1,7 @@
 ---
 title: "Ntando Sithole"
 subtitle: "Actuarial Specialist | Cell Captives, Valuations and Capital Modelling"
-description: "Actuarial Specialist working across cell captives, IFRS 17, MCEV and SAM valuations, capital modelling and reproducible analysis in R."
+description: "Ntando Sithole, Actuarial Specialist: IFRS 17 and SAM reporting, cell captives, capital modelling and actuarial automation. View experience, request a CV and explore working project demos."
 image: assets/profile-avatar-male-640.jpg
 image-alt: "Male illustrated profile avatar of Ntando Sithole"
 toc: false
@@ -19,6 +19,9 @@ about:
     - icon: linkedin
       text: LinkedIn
       href: https://www.linkedin.com/in/ntandwenhle-sithole-b06896169/
+    - icon: github
+      text: GitHub
+      href: https://github.com/ntandosithole/actuarial-portfolio
     - icon: envelope
       text: Contact
       href: contact.qmd
@@ -40,22 +43,69 @@ listing:
 
 ## Professional Profile
 
-I am an Actuarial Specialist working across cell captive arrangements,
-corporate actuarial valuations, and capital modelling. My valuation experience
-includes reporting and review work under IFRS 17, Market Consistent Embedded
-Value (MCEV), and the Solvency Assessment and Management (SAM) framework.
+I am an Actuarial Specialist with experience since 2019 in insurance
+valuations, investment analytics and employee benefit valuations. I work on
+**IFRS 17 reporting, cell-captive portfolios and SAM capital analysis**,
+turning valuation movements and model outputs into clear explanations for
+reviewers and decision-makers.
 
-Beyond core statutory and corporate reporting, my current focus is on **data,
-decision-oriented data insights, applied AI, and actuarial systems
-automation**—designing auditable data pipelines, modernising valuation
-workflows in R and Python, and embedding structured quality controls that turn
-complex actuarial outputs into clear commercial and risk insights.
+I use **Python, R, SQL, VBA and Prophet** to improve recurring reporting,
+reconcile results and strengthen actuarial controls. My portfolio shows that
+approach through working models, visible assumptions and reproducible code.
+
+::: {.hiring-focus}
+**Roles of interest:** actuarial valuations and reporting, capital modelling,
+and actuarial systems and automation.
+:::
 
 ::: {.profile-actions}
-[View resume](resume.qmd){.btn .btn-primary}
-[Browse research](research.qmd){.btn .btn-outline-primary}
-[Get in touch](contact.qmd){.btn .btn-outline-primary}
+[View experience](resume.qmd){.btn .btn-primary}
+[Request CV](resume.qmd#request-cv-btn){.btn .btn-outline-primary}
+[Discuss a role](contact.qmd){.btn .btn-outline-primary}
 :::
+
+## Selected Work
+
+Explore a model, change an assumption and inspect the reconciliation.
+These independent educational projects use **synthetic insurance data**;
+the investment lab uses **cited public returns**. They contain no employer data.
+
+```{=html}
+<div class="hiring-projects">
+  <article class="hiring-project">
+    <img src="assets/social/ifrs17-csm.png" width="1200" height="630" alt="IFRS 17 lab preview with a synthetic CSM projection and a Year 3 assumption unlock." loading="lazy">
+    <div>
+      <p class="hiring-eyebrow">Valuations &amp; reporting</p>
+      <h3><a href="projects/ifrs17-csm/">IFRS 17 measurement &amp; CSM</a></h3>
+      <p>Change mortality or lapse assumptions and trace the effect through CSM, the loss component and insurance revenue.</p>
+      <p class="hiring-skill">Demonstrates: cash-flow projection, movement analysis and reconciliation.</p>
+    </div>
+  </article>
+  <article class="hiring-project">
+    <img src="assets/social/sam-capital.png" width="1200" height="630" alt="SAM-style capital lab preview comparing synthetic stand-alone charges, BSCR and total SCR." loading="lazy">
+    <div>
+      <p class="hiring-eyebrow">Capital &amp; risk</p>
+      <h3><a href="projects/sam-capital/">Capital aggregation &amp; diversification</a></h3>
+      <p>Stress correlations, attribute diversified capital and compare formula results with simulated tail losses.</p>
+      <p class="hiring-skill">Demonstrates: capital drivers, Euler allocation and model challenge.</p>
+    </div>
+  </article>
+  <article class="hiring-project">
+    <img src="assets/social/cell-captive.png" width="1200" height="630" alt="Cell captive lab preview showing the synthetic median and 5th to 95th percentile capital ratios." loading="lazy">
+    <div>
+      <p class="hiring-eyebrow">Cell-captive economics</p>
+      <h3><a href="projects/cell-captive/">Profit share &amp; capital release</a></h3>
+      <p>Compare reinsurance structures and see when claims, growth and capital buffers constrain distributions.</p>
+      <p class="hiring-skill">Demonstrates: commercial interpretation, scenario testing and cash-flow waterfalls.</p>
+    </div>
+  </article>
+</div>
+```
+
+- **Investment analytics:** [Construct an efficient frontier](projects/efficient-frontier/index.qmd), select a constrained portfolio and compare it with later returns.
+- **Automation & AI:** [Review a synthetic request inbox](projects/workflow-triage/index.qmd), inspect deterministic controls and prepare an AI-assisted brief for human review.
+
+[Browse all projects](projects/index.qmd){.btn .btn-outline-primary}
 
 ## Areas of Practice
 
@@ -80,34 +130,6 @@ reproducible R code and an explicit discussion of model limitations.
 
 ::: {.research-actions}
 [View all research](research.qmd){.btn .btn-outline-primary}
-:::
-
-## Actuarial Valuation & Capital Labs
-
-Interactive browser and Node.js workbenches built on transparent synthetic ZAR assumptions, with full reconciliation tables, seeded Monte Carlo checks and downloadable outputs.
-
-::: {.research-note}
-### IFRS 17 Measurement & CSM Roll-forward Lab
-
-Build Fulfilment Cash Flows, a confidence-level Risk Adjustment and the Contractual Service Margin from first principles under the General Measurement Model, then stress mid-term assumption unlocks, Loss Component creation and locked-in vs current discount curves.
-
-[Explore the IFRS 17 lab](projects/ifrs17-csm/index.qmd){.btn .btn-primary}
-:::
-
-::: {.research-note}
-### SAM-style Capital Aggregation & Diversification Lab
-
-Aggregate 15 synthetic one-year 99.5% stand-alone risk charges across a two-level correlation hierarchy into Basic SCR and total SCR, attribute diversified capital with Euler's rule, repair non-PSD stressed matrices and compare the square-root formula against Gaussian and Student-*t* copulas.
-
-[Explore the capital lab](projects/sam-capital/index.qmd){.btn .btn-primary}
-:::
-
-::: {.research-note}
-### Cell Captive Economics & Capital Release Lab
-
-Project a ring-fenced third-party cell captive account across deterministic revenue waterfalls and 5,000 correlated claims paths to evaluate binder commission, fronting fees, reinsurance cessions, solvency buffer dividend gates, deficit carry-forward clauses and run-off capital release.
-
-[Explore the cell captive lab](projects/cell-captive/index.qmd){.btn .btn-primary}
 :::
 
 ## Investment analytics
@@ -172,7 +194,8 @@ Try the controls, inspect a worked AI draft and download the source and tests.
     "Python"
   ],
   "sameAs": [
-    "https://www.linkedin.com/in/ntandwenhle-sithole-b06896169/"
+    "https://www.linkedin.com/in/ntandwenhle-sithole-b06896169/",
+    "https://github.com/ntandosithole/actuarial-portfolio"
   ]
 }
 </script>

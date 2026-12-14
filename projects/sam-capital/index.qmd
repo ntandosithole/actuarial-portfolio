@@ -1,6 +1,15 @@
 ---
 pagetitle: "SAM-style Capital Aggregation & Diversification Lab"
 description: "Aggregate synthetic stand-alone risk charges across two correlation levels, allocate diversified capital by Euler's rule, stress correlation matrices and test tail dependence with Gaussian and Student-t copulas."
+image: ../../assets/social/sam-capital.png
+image-alt: "Synthetic stand-alone risk charges, diversified BSCR and total SCR in R million."
+open-graph:
+  image: ../../assets/social/sam-capital.png
+  image-alt: "Synthetic stand-alone risk charges, diversified BSCR and total SCR in R million."
+twitter-card:
+  card-style: summary_large_image
+  image: ../../assets/social/sam-capital.png
+  image-alt: "Synthetic stand-alone risk charges, diversified BSCR and total SCR in R million."
 page-layout: full
 toc: false
 html-table-processing: none
