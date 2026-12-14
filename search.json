@@ -242,21 +242,14 @@
     "href": "resume.html",
     "title": "Resume",
     "section": "",
-    "text": "LinkedIn\n   Contact\n  \n     Request CV (PDF / DOCX)"
+    "text": "LinkedIn\n   GitHub\n   Contact\n  \n     Request CV (PDF / DOCX)"
   },
   {
     "objectID": "resume.html#professional-summary",
     "href": "resume.html#professional-summary",
     "title": "Resume",
     "section": "Professional Summary",
-    "text": "Professional Summary\nActuarial Specialist with experience since 2019 across cell-captive insurance, credit-life portfolios, IFRS 17 actuarial reporting, SAM reporting, employee benefit valuations, and investment analytics.\nMy work spans end-to-end actuarial reporting cycles, valuation movement analysis, best estimate liabilities (BEL), risk adjustment (RA), liability for remaining coverage (LFRC), contractual service margin (CSM) analysis, Analysis of Surplus, experience investigations, capital modelling, reconciliations, and audit-ready reporting governance.\nI combine core actuarial rigour with a strong focus on data architecture, decision-oriented data insights, applied AI, and actuarial systems automation—using R, Python, SQL, VBA, and Prophet to streamline production pipelines, strengthen first-line controls, and translate complex model outputs into actionable management intelligence."
-  },
-  {
-    "objectID": "resume.html#current-focus-interests",
-    "href": "resume.html#current-focus-interests",
-    "title": "Resume",
-    "section": "Current Focus & Interests",
-    "text": "Current Focus & Interests\n\n\nActuarial Systems Automation: Engineering repeatable, version-controlled pipelines in Python, R, and SQL that eliminate brittle manual spreadsheet handoffs across data preparation, Prophet input/output processing, and downstream IFRS 17 / SAM reporting schedules.\nData & Portfolio Insights: Designing clean analytical layers and interactive diagnostics that surface claims emergence, lapse dynamics, cohort profitability, and capital drivers for boards, cell owners, and risk committees.\nApplied AI in Controlled Workflows: Embedding evidence-grounded AI into operational and actuarial review processes—automating intake triage, assumption-change comparisons, and exception commentary while preserving strict audit trails and human sign-off."
+    "text": "Professional Summary\nActuarial Specialist with experience since 2019 across IFRS 17 and SAM reporting for cell-captive portfolios, employee benefit valuations and investment analytics. My current work covers credit-life and disability business, valuation movements, capital analysis and reporting controls.\nI combine actuarial analysis with Python, R, SQL, VBA, Excel and Prophet to improve recurring production processes, investigate discrepancies and prepare clear evidence for management review and audit. I translate liability, claims and capital movements into explanations that support decisions.\n\nRoles of interest: actuarial valuations and reporting, capital modelling, and actuarial systems and automation.\n\nView selected public work or discuss a role."
   },
   {
     "objectID": "resume.html#professional-experience",
@@ -271,6 +264,13 @@
     "title": "Resume",
     "section": "Selected Achievements",
     "text": "Selected Achievements\n\nActuarial Systems & Workflow Automation: Engineered Python and R automation pipelines that reduced valuation-cycle effort, eliminated repetitive manual reconciliations, and improved the reliability and auditability of actuarial data flows across monthly and quarterly closes.\nData Insights & Executive Decision Support: Delivered structured claims, lapse, liquidity, and valuation-movement analytics that directly informed board-level dividend declarations, capital discussions, and cell-captive performance reviews.\nSAM Model Alignment & Capital Governance: Led a SAM model-alignment project with external consultants to transition and validate the valuation position through December 2025, strengthening solvency governance and model sign-off controls.\nAudit Resolution & Reserve Investigation: Investigated expense reserve bases and liability positions and reallocated risk adjustments with transparent supporting schedules to resolve external audit queries.\nControl Modernisation: Strengthened first-line actuarial quality assurance through automated reasonability checks, structured process documentation, and reproducible audit-ready evidence."
+  },
+  {
+    "objectID": "resume.html#selected-public-work",
+    "href": "resume.html#selected-public-work",
+    "title": "Resume",
+    "section": "Selected Public Work",
+    "text": "Selected Public Work\nThese independent educational projects demonstrate my approach to modelling, controls and communication. The insurance models use synthetic assumptions; the investment lab uses cited public data. They contain no employer data.\n\nIFRS 17 measurement and CSM: project a term-assurance cohort, stress future-service assumptions and reconcile CSM, the loss component and revenue.\nSAM-style capital aggregation: attribute diversified capital, stress correlations and compare formula results with Gaussian and Student-t simulations. Educational calibrations only.\nCell-captive economics: compare reinsurance, profit-share gates and capital release through deterministic and simulated cash flows.\nMean–variance portfolio construction: build an efficient frontier from real industry returns, apply allocation constraints and assess later performance.\nAI-assisted workflow triage: validate and route a synthetic inbox, flag overdue work and draft a brief with human approval retained."
   },
   {
     "objectID": "resume.html#technical-capabilities",
@@ -319,14 +319,21 @@
     "href": "index.html",
     "title": "Ntando Sithole",
     "section": "",
-    "text": "I am an Actuarial Specialist working across cell captive arrangements, corporate actuarial valuations, and capital modelling. My valuation experience includes reporting and review work under IFRS 17, Market Consistent Embedded Value (MCEV), and the Solvency Assessment and Management (SAM) framework.\nBeyond core statutory and corporate reporting, my current focus is on data, decision-oriented data insights, applied AI, and actuarial systems automation—designing auditable data pipelines, modernising valuation workflows in R and Python, and embedding structured quality controls that turn complex actuarial outputs into clear commercial and risk insights.\n\nView resume Browse research Get in touch"
+    "text": "I am an Actuarial Specialist with experience since 2019 in insurance valuations, investment analytics and employee benefit valuations. I work on IFRS 17 reporting, cell-captive portfolios and SAM capital analysis, turning valuation movements and model outputs into clear explanations for reviewers and decision-makers.\nI use Python, R, SQL, VBA and Prophet to improve recurring reporting, reconcile results and strengthen actuarial controls. My portfolio shows that approach through working models, visible assumptions and reproducible code.\n\nRoles of interest: actuarial valuations and reporting, capital modelling, and actuarial systems and automation.\n\n\nView experience Request CV Discuss a role"
   },
   {
     "objectID": "index.html#professional-profile",
     "href": "index.html#professional-profile",
     "title": "Ntando Sithole",
     "section": "",
-    "text": "I am an Actuarial Specialist working across cell captive arrangements, corporate actuarial valuations, and capital modelling. My valuation experience includes reporting and review work under IFRS 17, Market Consistent Embedded Value (MCEV), and the Solvency Assessment and Management (SAM) framework.\nBeyond core statutory and corporate reporting, my current focus is on data, decision-oriented data insights, applied AI, and actuarial systems automation—designing auditable data pipelines, modernising valuation workflows in R and Python, and embedding structured quality controls that turn complex actuarial outputs into clear commercial and risk insights.\n\nView resume Browse research Get in touch"
+    "text": "I am an Actuarial Specialist with experience since 2019 in insurance valuations, investment analytics and employee benefit valuations. I work on IFRS 17 reporting, cell-captive portfolios and SAM capital analysis, turning valuation movements and model outputs into clear explanations for reviewers and decision-makers.\nI use Python, R, SQL, VBA and Prophet to improve recurring reporting, reconcile results and strengthen actuarial controls. My portfolio shows that approach through working models, visible assumptions and reproducible code.\n\nRoles of interest: actuarial valuations and reporting, capital modelling, and actuarial systems and automation.\n\n\nView experience Request CV Discuss a role"
+  },
+  {
+    "objectID": "index.html#selected-work",
+    "href": "index.html#selected-work",
+    "title": "Ntando Sithole",
+    "section": "Selected Work",
+    "text": "Selected Work\nExplore a model, change an assumption and inspect the reconciliation. These independent educational projects use synthetic insurance data; the investment lab uses cited public returns. They contain no employer data.\n\n  \n    \n    \n      Valuations & reporting\n      IFRS 17 measurement & CSM\n      Change mortality or lapse assumptions and trace the effect through CSM, the loss component and insurance revenue.\n      Demonstrates: cash-flow projection, movement analysis and reconciliation.\n    \n  \n  \n    \n    \n      Capital & risk\n      Capital aggregation & diversification\n      Stress correlations, attribute diversified capital and compare formula results with simulated tail losses.\n      Demonstrates: capital drivers, Euler allocation and model challenge.\n    \n  \n  \n    \n    \n      Cell-captive economics\n      Profit share & capital release\n      Compare reinsurance structures and see when claims, growth and capital buffers constrain distributions.\n      Demonstrates: commercial interpretation, scenario testing and cash-flow waterfalls.\n    \n  \n\n\nInvestment analytics: Construct an efficient frontier, select a constrained portfolio and compare it with later returns.\nAutomation & AI: Review a synthetic request inbox, inspect deterministic controls and prepare an AI-assisted brief for human review.\n\nBrowse all projects"
   },
   {
     "objectID": "index.html#areas-of-practice",
@@ -341,13 +348,6 @@
     "title": "Ntando Sithole",
     "section": "Featured Research",
     "text": "Featured Research\nTechnical reviews built on synthetic assumptions, each with visible, reproducible R code and an explicit discussion of model limitations.\n\n\n\n\n\n\n\n\n\n\nStochastic Claims Simulation and Excess of Loss Reinsurance in R\n\n15 min\n\nApplied actuarial computing in R: collective risk simulation, individual Excess of Loss (XoL) claim capping, Retained vs. Ceded loss visualisations, and 99.5% VaR…\n\n\n\n\n\n\n\n\n\n\n\n\nLife Insurance Cash Flow Projection and Reserve Sensitivity in R\n\n10 min\n\nA reproducible R model for term assurance cash flows, level premiums, prospective reserves, and sensitivity testing under synthetic mortality assumptions.\n\n\n\n\n\nNo matching items\n\n\nView all research"
-  },
-  {
-    "objectID": "index.html#actuarial-valuation-capital-labs",
-    "href": "index.html#actuarial-valuation-capital-labs",
-    "title": "Ntando Sithole",
-    "section": "Actuarial Valuation & Capital Labs",
-    "text": "Actuarial Valuation & Capital Labs\nInteractive browser and Node.js workbenches built on transparent synthetic ZAR assumptions, with full reconciliation tables, seeded Monte Carlo checks and downloadable outputs.\n\nIFRS 17 Measurement & CSM Roll-forward Lab\nBuild Fulfilment Cash Flows, a confidence-level Risk Adjustment and the Contractual Service Margin from first principles under the General Measurement Model, then stress mid-term assumption unlocks, Loss Component creation and locked-in vs current discount curves.\nExplore the IFRS 17 lab\n\n\nSAM-style Capital Aggregation & Diversification Lab\nAggregate 15 synthetic one-year 99.5% stand-alone risk charges across a two-level correlation hierarchy into Basic SCR and total SCR, attribute diversified capital with Euler’s rule, repair non-PSD stressed matrices and compare the square-root formula against Gaussian and Student-t copulas.\nExplore the capital lab\n\n\nCell Captive Economics & Capital Release Lab\nProject a ring-fenced third-party cell captive account across deterministic revenue waterfalls and 5,000 correlated claims paths to evaluate binder commission, fronting fees, reinsurance cessions, solvency buffer dividend gates, deficit carry-forward clauses and run-off capital release.\nExplore the cell captive lab"
   },
   {
     "objectID": "index.html#investment-analytics",
